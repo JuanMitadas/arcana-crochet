@@ -2,7 +2,7 @@
 
 How the store handles personal data, and what to do when a customer asks about theirs. The customer-facing text is the privacy policy at `/privacidade/` (`templates/core/privacidade.html`); keep both in step, and change `LOJA["TERMOS_VERSAO"]` in `config/settings.py` when the policy or the terms change.
 
-This is the developer's summary of what the code does. It is not legal advice: the policy and terms are marked as provisional until a lawyer reviews them.
+This is the developer's summary of what the code does. It is not legal advice: have a lawyer review the policy, the terms and the returns policy.
 
 ## Data inventory
 
