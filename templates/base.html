@@ -178,12 +178,10 @@
             <li><a class="inline-flex items-center gap-2" href="mailto:{{ loja.EMAIL_ATENDIMENTO }}"><svg class="icone" aria-hidden="true"><use href="#i-email"/></svg>{{ loja.EMAIL_ATENDIMENTO }}</a></li>
             <li><a class="inline-flex items-center gap-2" href="https://instagram.com/{{ loja.INSTAGRAM }}" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-camera"/></svg>@{{ loja.INSTAGRAM }}</a></li>
           </ul>
-          <p class="mt-3 text-xs opacity-75">Atendimento de segunda a sexta, das 9h às 18h.</p>
         </div>
       </div>
 
       <div class="mt-12 flex flex-col gap-2 border-t border-creme/20 pt-6 text-sm md:flex-row md:items-baseline md:justify-between md:gap-8">
-        <p>Pague com Pix{% if cartao_ativo %} ou cartão de crédito{% endif %}. Não gostou? Você tem <a class="underline underline-offset-4" href="{% url 'core:trocas' %}">7 dias para trocar</a>.</p>
         <p class="text-xs opacity-70">© {% now "Y" %} Arcana Crochet{% if loja.CNPJ %} · CNPJ {{ loja.CNPJ }}{% endif %}. Seus dados são tratados conforme a <a class="underline underline-offset-4" href="{% url 'core:privacidade' %}">LGPD</a>.</p>
       </div>
     </div>

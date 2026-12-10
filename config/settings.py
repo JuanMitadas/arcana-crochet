@@ -421,7 +421,7 @@ LOJA = {
     # Date of the current terms of use and privacy policy. Change it whenever their text
     # changes: the version each customer accepted at checkout is saved on their account.
     "TERMOS_VERSAO": "2026-12-10",
-    "INSTAGRAM": env("LOJA_INSTAGRAM", default="arcanacrochet"),
+    "INSTAGRAM": env("LOJA_INSTAGRAM", default="arcana.croche"),
     # Perks bar above the header (Pix discount, installments, free shipping). Off for now.
     "FAIXA_VANTAGENS": env.bool("LOJA_FAIXA_VANTAGENS", default=False),
     # Pix straight to the store's account (apps/pedidos/pix.py). The key, name and city
