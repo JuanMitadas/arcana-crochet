@@ -59,6 +59,7 @@ class Carrinho:
         self.cupom_codigo: str = dados.get("cupom", "")
         self.cep: str = dados.get("cep", "")
         self.frete_codigo: str = dados.get("frete", "")
+        self._cotacoes: dict = {}
 
     # --- persistence ---------------------------------------------------------
 
@@ -196,21 +197,41 @@ class Carrinho:
     def produtos_com_desconto_centavos(self) -> int:
         return self.subtotal_centavos - self.desconto_cupom_centavos
 
+    @property
+    def pacotes(self) -> list[dict]:
+        """Package of each bag line, for the Melhor Envio quote."""
+        return [
+            {
+                "id": item.variacao.sku,
+                "altura_cm": item.produto.altura_cm,
+                "largura_cm": item.produto.largura_cm,
+                "comprimento_cm": item.produto.comprimento_cm,
+                "peso_g": item.produto.peso_g,
+                "valor_centavos": item.preco_unitario_centavos,
+                "quantidade": item.quantidade,
+            }
+            for item in self.itens
+        ]
+
     def opcoes_frete(self):
         if not modulo_frete.cep_valido(self.cep) or not self.itens:
             return []
-        opcoes = modulo_frete.cotar(
-            self.cep, self.peso_total_g, self.subtotal_centavos, self.prazo_producao_dias
-        )
-        cupom = self.cupom_valido
-        if cupom and cupom.tipo == Cupom.Tipo.FRETE_GRATIS:
-            opcoes = [
-                modulo_frete.OpcaoFrete(o.codigo, o.nome, 0, o.prazo_dias, gratis=True)
-                if o.codigo == "pac"
-                else o
-                for o in opcoes
-            ]
-        return opcoes
+        # A page reads the shipping several times (options, chosen one, totals): quote
+        # once per bag state.
+        chave = (self.cep, self.cupom_codigo, tuple(sorted(self._itens.items())))
+        if chave not in self._cotacoes:
+            opcoes = modulo_frete.cotar(
+                self.cep,
+                self.peso_total_g,
+                self.subtotal_centavos,
+                self.prazo_producao_dias,
+                pacotes=self.pacotes,
+            )
+            cupom = self.cupom_valido
+            if cupom and cupom.tipo == Cupom.Tipo.FRETE_GRATIS:
+                opcoes = modulo_frete.frete_gratis(opcoes)
+            self._cotacoes[chave] = opcoes
+        return self._cotacoes[chave]
 
     @property
     def frete(self) -> modulo_frete.OpcaoFrete | None:

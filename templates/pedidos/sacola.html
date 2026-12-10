@@ -17,11 +17,11 @@
       <section aria-label="Itens da sacola">
         {% if carrinho.falta_para_frete_gratis_centavos %}
           <div class="painel-suave mb-6 p-4">
-            <p class="text-sm">Faltam <strong>{{ carrinho.falta_para_frete_gratis_centavos|brl }}</strong> para ganhar <strong>frete grátis</strong> no PAC.</p>
+            <p class="text-sm">Faltam <strong>{{ carrinho.falta_para_frete_gratis_centavos|brl }}</strong> para ganhar <strong>frete grátis</strong> na entrega mais econômica.</p>
             <progress class="barra mt-2" max="{{ loja.FRETE_GRATIS_A_PARTIR_CENTAVOS }}" value="{{ carrinho.subtotal_centavos }}" aria-label="Progresso até o frete grátis"></progress>
           </div>
         {% elif loja.FRETE_GRATIS_A_PARTIR_CENTAVOS %}
-          <p class="mensagem mb-6"><svg class="icone" aria-hidden="true"><use href="#i-caminhao"/></svg>Você ganhou frete grátis no PAC.</p>
+          <p class="mensagem mb-6"><svg class="icone" aria-hidden="true"><use href="#i-caminhao"/></svg>Você ganhou frete grátis na entrega mais econômica.</p>
         {% endif %}
 
         <ul class="flex flex-col divide-y divide-creme-3 border-y border-creme-3">

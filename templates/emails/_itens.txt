@@ -1,0 +1,6 @@
+{% load dinheiro %}{% autoescape off %}{% for item in itens %}- {{ item.quantidade }}x {{ item.nome }}{% if item.detalhes %} ({{ item.detalhes }}){% endif %}: {{ item.total_centavos|brl }}
+{% endfor %}{% if pedido.desconto_cupom_centavos %}Cupom: -{{ pedido.desconto_cupom_centavos|brl }}
+{% endif %}{% if pedido.desconto_pix_centavos %}Desconto do Pix: -{{ pedido.desconto_pix_centavos|brl }}
+{% endif %}Frete ({{ pedido.frete_servico }}): {% if pedido.frete_centavos %}{{ pedido.frete_centavos|brl }}{% else %}Grátis{% endif %}
+Total: {{ pedido.total_centavos|brl }}
+{% endautoescape %}

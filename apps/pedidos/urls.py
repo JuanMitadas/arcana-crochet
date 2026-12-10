@@ -17,6 +17,8 @@ urlpatterns = [
     path("checkout/revisao/", views.checkout_revisao, name="checkout_revisao"),
     path("minha-conta/", views.pedidos_lista, name="lista"),
     path("minha-conta/pedidos/<str:codigo>/", views.pedido_detalhe, name="detalhe"),
+    path("minha-conta/pedidos/<str:codigo>/pagar/", views.pagar_cartao, name="pagar_cartao"),
+    path("pagamentos/asaas/", views.webhook_asaas, name="webhook_asaas"),
     path(
         "minha-conta/pedidos/<str:codigo>/simular-pagamento/",
         views.simular_pagamento,

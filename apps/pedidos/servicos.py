@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
@@ -16,6 +17,7 @@ from apps.catalogo.models import MovimentacaoEstoque, ProdutoVariacao
 from apps.core import precos
 from apps.core.transacoes import atomico
 
+from . import asaas, emails
 from .carrinho import Carrinho
 from .models import Cupom, Pedido, PedidoItem
 
@@ -28,7 +30,13 @@ class TransicaoInvalida(ValidationError):
 
 @atomico
 def criar_pedido(
-    cliente, carrinho: Carrinho, endereco, metodo: str, parcelas: int = 1, observacao: str = ""
+    cliente,
+    carrinho: Carrinho,
+    endereco,
+    metodo: str,
+    parcelas: int = 1,
+    observacao: str = "",
+    request=None,
 ) -> Pedido:
     """Turn the bag into an order awaiting payment.
 
@@ -79,6 +87,7 @@ def criar_pedido(
         cupom=carrinho.cupom_valido,
         endereco_entrega=endereco.como_dict(),
         frete_servico=opcao_frete.nome,
+        frete_codigo=opcao_frete.codigo,
         frete_prazo_dias=opcao_frete.prazo_dias,
         observacao=observacao,
     )
@@ -108,6 +117,8 @@ def criar_pedido(
         Cupom.objects.filter(pk=pedido.cupom_id).update(usos=F("usos") + 1)
 
     carrinho.limpar()
+    emails.enviar("recebido", pedido, request)
+    emails.enviar("loja_novo_pedido", pedido, request)
     return pedido
 
 
@@ -123,7 +134,7 @@ def _liberar_reserva(item: PedidoItem) -> ProdutoVariacao:
 
 
 @atomico
-def marcar_pago(pedido: Pedido) -> Pedido:
+def marcar_pago(pedido: Pedido, request=None) -> Pedido:
     """Payment approved: the reservation becomes a final stock deduction."""
     pedido = _travar(pedido)
     if pedido.status != Pedido.Status.AGUARDANDO_PAGAMENTO:
@@ -136,11 +147,16 @@ def marcar_pago(pedido: Pedido) -> Pedido:
     pedido.status = Pedido.Status.PAGO
     pedido.pago_em = timezone.now()
     pedido.save(update_fields=["status", "pago_em", "atualizado_em"])
+    tem_encomenda = pedido.itens.filter(sob_encomenda=True).exists()
+    emails.enviar("pago", pedido, request, tem_encomenda=tem_encomenda)
+    emails.enviar("loja_pago", pedido, request)
     return pedido
 
 
 @atomico
-def avancar(pedido: Pedido, codigo_rastreio: str = "", transportadora: str = "") -> Pedido:
+def avancar(
+    pedido: Pedido, codigo_rastreio: str = "", transportadora: str = "", request=None
+) -> Pedido:
     """Paid → Being prepared → Shipped (requires tracking) → Delivered."""
     pedido = _travar(pedido)
     proximo = Pedido.PROXIMO.get(pedido.status)
@@ -166,11 +182,13 @@ def avancar(pedido: Pedido, codigo_rastreio: str = "", transportadora: str = "")
         campos.append("entregue_em")
     pedido.status = proximo
     pedido.save(update_fields=campos)
+    if proximo == Pedido.Status.ENVIADO:
+        emails.enviar("enviado", pedido, request)
     return pedido
 
 
 @atomico
-def cancelar(pedido: Pedido, motivo: str = "") -> Pedido:
+def cancelar(pedido: Pedido, motivo: str = "", request=None) -> Pedido:
     """Cancel before shipping and return the pieces to stock."""
     pedido = _travar(pedido)
     if pedido.status not in (
@@ -194,6 +212,10 @@ def cancelar(pedido: Pedido, motivo: str = "") -> Pedido:
     pedido.status = Pedido.Status.CANCELADO
     pedido.cancelado_em = timezone.now()
     pedido.save(update_fields=["status", "cancelado_em", "atualizado_em"])
+    emails.enviar("cancelado", pedido, request, motivo=motivo, estava_pago=estava_pago)
+    if pedido.asaas_cobranca_id:
+        # Outside the transaction: a slow Asaas must not hold the database.
+        transaction.on_commit(lambda: asaas.desfazer(pedido, estava_pago))
     return pedido
 
 

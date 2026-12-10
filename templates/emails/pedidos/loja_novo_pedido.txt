@@ -1,0 +1,10 @@
+{% load dinheiro %}{% autoescape off %}Novo pedido {{ pedido.codigo }}
+
+{{ pedido.cliente.nome_completo|default:pedido.cliente.email }} fez um pedido de {{ pedido.total_centavos|brl }} com {{ pedido.get_metodo_pagamento_display }}.
+{% if pedido.metodo_pagamento == "pix" %}Quando o Pix cair na conta, confirme o pagamento no painel. Se não for pago até {{ pedido.pagar_ate|date:"d/m \à\s H:i" }}, o pedido é cancelado sozinho.
+{% endif %}
+{% include "emails/_itens.txt" %}{% if pedido.observacao %}
+Recado: {{ pedido.observacao }}
+{% endif %}
+Abrir no painel: {{ site }}{% url 'gestao:pedido' pedido.codigo %}
+{% endautoescape %}

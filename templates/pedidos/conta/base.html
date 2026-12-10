@@ -12,6 +12,7 @@
       <ul class="sem-barra mt-5 flex gap-1 overflow-x-auto lg:flex-col">
         <li><a class="acao-topo whitespace-nowrap {% if secao == 'pedidos' %}bg-creme-2 text-azul{% endif %}" href="{% url 'pedidos:lista' %}" {% if secao == 'pedidos' %}aria-current="page"{% endif %}><svg class="icone" aria-hidden="true"><use href="#i-pacote"/></svg>Meus pedidos</a></li>
         <li><a class="acao-topo whitespace-nowrap {% if secao == 'enderecos' %}bg-creme-2 text-azul{% endif %}" href="{% url 'pedidos:enderecos' %}" {% if secao == 'enderecos' %}aria-current="page"{% endif %}><svg class="icone" aria-hidden="true"><use href="#i-casa"/></svg>Endereços</a></li>
+        <li><a class="acao-topo whitespace-nowrap {% if secao == 'dados' %}bg-creme-2 text-azul{% endif %}" href="{% url 'contas:meus_dados' %}" {% if secao == 'dados' %}aria-current="page"{% endif %}><svg class="icone" aria-hidden="true"><use href="#i-escudo"/></svg>Meus dados</a></li>
         <li><a class="acao-topo whitespace-nowrap" href="{% url 'account_email' %}"><svg class="icone" aria-hidden="true"><use href="#i-email"/></svg>E-mail</a></li>
         <li><a class="acao-topo whitespace-nowrap" href="{% url 'account_change_password' %}"><svg class="icone" aria-hidden="true"><use href="#i-cadeado"/></svg>Senha e segurança</a></li>
         <li>

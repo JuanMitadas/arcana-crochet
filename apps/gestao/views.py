@@ -13,6 +13,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, F, Q, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -184,14 +185,14 @@ def acao_pedido(request, codigo, acao):
         raise PermissionDenied
     try:
         if acao == "confirmar-pix":
-            servicos.marcar_pago(pedido)
+            servicos.marcar_pago(pedido, request=request)
         elif acao in ("separar", "entregar"):
             esperado = Pedido.Status.PAGO if acao == "separar" else Pedido.Status.ENVIADO
             if pedido.status != esperado:
                 raise servicos.TransicaoInvalida(
                     "O pedido mudou de etapa. Confira e tente de novo."
                 )
-            servicos.avancar(pedido)
+            servicos.avancar(pedido, request=request)
         elif acao == "enviar":
             form = EnvioForm(request.POST)
             if not form.is_valid():
@@ -200,11 +201,11 @@ def acao_pedido(request, codigo, acao):
                 raise servicos.TransicaoInvalida(
                     "O pedido mudou de etapa. Confira e tente de novo."
                 )
-            servicos.avancar(pedido, **form.cleaned_data)
+            servicos.avancar(pedido, **form.cleaned_data, request=request)
         else:
             form = CancelarForm(request.POST)
             form.is_valid()
-            servicos.cancelar(pedido, motivo=form.cleaned_data.get("motivo", ""))
+            servicos.cancelar(pedido, motivo=form.cleaned_data.get("motivo", ""), request=request)
     except ValidationError as erro:
         messages.error(request, " ".join(erro.messages))
     else:
@@ -357,12 +358,23 @@ def produto_url(produto):
 def fotos(request, pk):
     produto = get_object_or_404(Produto, pk=pk)
     form = FotosForm(request.POST, request.FILES, produto=produto)
+    # The page script (static/js/loja.js) shrinks the photos and sends them one per
+    # request, because Lambda rejects requests over 6 MB. It reads a JSON answer and
+    # sends the total with the last photo, so the confirmation shows once.
+    lote = request.headers.get("X-Fotos-Lote")
     if form.is_valid():
         enviadas = form.salvar()
-        plural = "s" if enviadas > 1 else ""
-        messages.success(request, f"{enviadas} foto{plural} adicionada{plural}.")
+        total = int(lote) if lote and lote.isdigit() else enviadas
+        if not lote or request.headers.get("X-Fotos-Ultima"):
+            plural = "s" if total > 1 else ""
+            messages.success(request, f"{total} foto{plural} adicionada{plural}.")
+        if lote:
+            return JsonResponse({"enviadas": enviadas})
     else:
-        messages.error(request, " ".join(e for erros in form.errors.values() for e in erros))
+        erro = " ".join(e for erros in form.errors.values() for e in erros)
+        if lote:
+            return JsonResponse({"erro": erro}, status=400)
+        messages.error(request, erro)
     return redirect(f"{produto_url(produto)}#fotos")
 
 

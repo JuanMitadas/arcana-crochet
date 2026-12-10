@@ -95,7 +95,7 @@ class PedidoAdmin(ModelAdmin):
         feitos = 0
         for pedido in queryset:
             try:
-                funcao(pedido)
+                funcao(pedido, request=request)
                 feitos += 1
             except ValidationError as erro:
                 self.message_user(request, f"{pedido}: {erro.messages[0]}", messages.WARNING)

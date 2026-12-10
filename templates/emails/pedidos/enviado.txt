@@ -1,0 +1,10 @@
+{% autoescape off %}Seu pedido está a caminho
+
+O pedido {{ pedido.codigo }} foi enviado por {{ pedido.transportadora|default:"Correios" }}.
+Código de rastreio: {{ pedido.codigo_rastreio }}
+{% if pedido.url_rastreio %}Rastrear entrega: {{ pedido.url_rastreio }}
+{% endif %}
+Entrega em: {{ pedido.endereco_resumo }}
+
+Ver pedido na loja: {{ link_pedido }}
+{% endautoescape %}

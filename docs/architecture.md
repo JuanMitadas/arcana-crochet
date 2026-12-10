@@ -24,14 +24,14 @@ The store is a Django app running on AWS Lambda in São Paulo (sa-east-1), behin
 | --- | --- | --- |
 | CloudFront | CDN in front of everything: HTTPS, caching of static files and photos, keeps the Lambda from being called directly | US$ 0 (1 TB and 10 M requests/month) |
 | CloudFront Functions | Redirects www and forwards the domain and real IP to Django | US$ 0 (2 M/month) |
-| Lambda | Runs Django with the Lambda Web Adapter, 1 GB of memory, with its own URL | US$ 0 (1 M requests/month) |
+| Lambda | Runs Django with the Lambda Web Adapter, 2 GB of memory, with its own URL | US$ 0 (1 M requests/month) |
 | Aurora DSQL | Serverless PostgreSQL-compatible database, billed per use, no password and no cold start | US$ 0 (100,000 DPUs and 1 GB/month) |
 | AWS Backup | Daily database snapshot, kept for 30 days | cents |
 | S3 | Product photos (old versions kept for 30 days) and the site's CSS, JS and fonts | cents |
 | ECR | Lambda images; only the 3 most recent are kept | ~US$ 0.05 |
 | SSM Parameter Store | Secrets: Django key, SMTP, CloudFront secret | US$ 0 |
 | EventBridge Scheduler | Calls the Lambda every 5 minutes to keep it warm (and its database connection open) and every hour to cancel unpaid orders past the deadline | US$ 0 |
-| CloudWatch Logs | Lambda logs, kept for 14 days | US$ 0 (5 GB/month) |
+| CloudWatch Logs | Lambda logs and access records, kept for 6 months (Marco Civil, see [privacy.md](privacy.md)) | US$ 0 (5 GB/month; storage is cents) |
 | IAM + OIDC | Role GitHub Actions assumes to deploy | US$ 0 |
 | CloudFormation (SAM) | The whole infrastructure as code: `infra/template.yaml` and `infra/base.yaml` | US$ 0 |
 | ACM | HTTPS certificate for the custom domain (in us-east-1) | US$ 0 |
@@ -39,7 +39,9 @@ The store is a Django app running on AWS Lambda in São Paulo (sa-east-1), behin
 | AWS Budgets | Email alert if the month's spending goes over US$ 1 | US$ 0 |
 | **Outside AWS** | | |
 | GitHub Actions | CI and deploy | US$ 0 (public repository) |
-| Resend | Sign-up, login code and order emails | US$ 0 (free plan) |
+| Resend (Gmail until the domain exists) | Sign-up, login code and order emails | US$ 0 (free plan) |
+| Asaas | Card payments on Asaas's own page, webhook back to the store (optional: without it, only Pix) | fee per card sale |
+| Melhor Envio | Real shipping quotes (optional: without it, an estimate table) | US$ 0 (pays only for labels) |
 | Registro.br | .com.br domain | ~R$ 40/year |
 
 Free tiers as listed on the AWS pricing pages in November 2026.

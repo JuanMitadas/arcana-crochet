@@ -1,0 +1,9 @@
+{% autoescape off %}Pagamento aprovado!
+
+O pagamento do pedido {{ pedido.codigo }} foi aprovado. {% if tem_encomenda %}As peças sob encomenda começam a ser feitas agora;{% else %}Agora separamos e embalamos suas peças com carinho;{% endif %} o prazo de entrega é de até {{ pedido.frete_prazo_dias }} dias úteis.
+
+Avisamos por e-mail quando o pedido for enviado, com o código de rastreio.
+
+{% include "emails/_itens.txt" %}
+Acompanhe seu pedido: {{ link_pedido }}
+{% endautoescape %}

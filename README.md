@@ -74,7 +74,7 @@ config/migracoes/  Django and allauth migrations rebuilt for Aurora DSQL
 apps/core/         shared base: ModeloBase (UUID v7), prices (Pix and installments), search text, DSQL-safe transactions
 apps/contas/       users with email login, customer/attendant/admin roles, addresses
 apps/catalogo/     categories, products, variations, photos, spec sheet, stock, search and filters
-apps/pedidos/      bag, shipping, coupons, checkout, orders and tracking
+apps/pedidos/      bag, shipping (Melhor Envio), coupons, checkout, Pix and card (Asaas), order emails
 apps/avaliacoes/   reviews from customers who received the piece, with moderation
 apps/gestao/       management panel for the store team (/gestao/): orders, pieces, stock, photos, reviews
 templates/         store pages (home, listing, product, bag, checkout, my account)
@@ -110,8 +110,9 @@ Python identifiers, models and URLs keep their Portuguese names (`Produto`, `Ped
 - [x] **Hosting:** AWS Lambda + CloudFront + S3 + Aurora DSQL, automatic deploys and daily backups ([docs/deploy.md](docs/deploy.md))
 - [x] **Management panel:** `/gestao/` for orders, pieces, stock, photos and reviews; admin with the django-unfold theme
 - [x] **Pix with no fees:** QR code straight to the store's account, manual approval in the admin, unpaid orders cancelled automatically
-- [ ] **Checkout:** Melhor Envio quotes, card on Asaas, webhooks, shipping labels, order emails, direct upload to S3
+- [x] **Checkout:** Melhor Envio quotes, card on Asaas with webhook, order emails, legal pages (each integration turns on when its key is set)
+- [ ] **Shipping labels:** buy and print Melhor Envio labels from `/gestao/`
 - [ ] **After-sales:** customer service, exchanges and returns, reports
-- [ ] **Launch:** legal texts, security testing, tested backup, beta with customers
+- [ ] **Launch:** lawyer review of the legal texts, security testing, tested backup, beta with customers
 
-Guides: [architecture](docs/architecture.md) · [AWS deploy](docs/deploy.md) · [frontend](docs/frontend.md) · [external accounts and business registration](docs/external-accounts.md)
+Guides: [architecture](docs/architecture.md) · [AWS deploy](docs/deploy.md) · [frontend](docs/frontend.md) · [external accounts and business registration](docs/external-accounts.md) · [privacy and LGPD](docs/privacy.md)

@@ -104,7 +104,7 @@
 {% if not nova %}
 <section id="fotos" class="painel mt-8 p-5" aria-labelledby="titulo-fotos">
   <h2 id="titulo-fotos" class="text-2xl">Fotos</h2>
-  <p class="mt-1 text-sm text-ardosia">A primeira foto aparece na vitrine. Fotos até 5 MB cada; se forem muitas, envie em partes.</p>
+  <p class="mt-1 text-sm text-ardosia">A primeira foto aparece na vitrine. Pode escolher várias de uma vez: elas são reduzidas antes do envio.</p>
   {% if fotos %}
     <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       {% for foto in fotos %}
@@ -126,11 +126,11 @@
     <p class="mt-3 text-ardosia">Nenhuma foto ainda.</p>
   {% endif %}
   {% if perms.catalogo.change_produto %}
-    <form method="post" action="{% url 'gestao:fotos' produto.pk %}" enctype="multipart/form-data" class="mt-5 grid gap-3 border-t border-creme-3 pt-5 sm:grid-cols-6">{% csrf_token %}
+    <form method="post" action="{% url 'gestao:fotos' produto.pk %}" enctype="multipart/form-data" data-enviar-fotos class="mt-5 grid gap-3 border-t border-creme-3 pt-5 sm:grid-cols-6">{% csrf_token %}
       {% include "gestao/_campo.html" with campo=fotos_form.fotos classe="sm:col-span-6" %}
       {% include "gestao/_campo.html" with campo=fotos_form.variacao classe="sm:col-span-2" %}
       {% include "gestao/_campo.html" with campo=fotos_form.texto_alternativo classe="sm:col-span-4" %}
-      <div class="sm:col-span-6"><button type="submit" class="btn btn-secundario"><svg class="icone" aria-hidden="true"><use href="#i-camera"/></svg>Enviar fotos</button></div>
+      <div class="sm:col-span-6 flex flex-wrap items-center gap-3"><button type="submit" class="btn btn-secundario"><svg class="icone" aria-hidden="true"><use href="#i-camera"/></svg>Enviar fotos</button><p class="text-sm text-ardosia" data-fotos-progresso role="status" aria-live="polite"></p></div>
     </form>
   {% endif %}
 </section>

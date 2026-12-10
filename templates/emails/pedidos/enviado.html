@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% block conteudo %}
+<h1 style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;">Seu pedido está a caminho</h1>
+<p style="margin:0 0 12px;">O pedido <strong>{{ pedido.codigo }}</strong> foi enviado por {{ pedido.transportadora|default:"Correios" }}.</p>
+<p style="margin:0 0 6px;font-size:13px;color:#195261;">Código de rastreio</p>
+<p style="margin:0 0 16px;font-size:18px;font-weight:700;letter-spacing:.04em;">{{ pedido.codigo_rastreio }}</p>
+{% if pedido.url_rastreio %}<p style="margin:0 0 16px;"><a href="{{ pedido.url_rastreio }}" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Rastrear entrega</a></p>{% endif %}
+<p style="margin:0 0 4px;font-size:13px;color:#195261;">Entrega em</p>
+<p style="margin:0 0 20px;">{{ pedido.endereco_resumo }}</p>
+<p style="margin:0;"><a href="{{ link_pedido }}" style="color:#17597c;font-weight:600;">Ver pedido na loja</a></p>
+{% endblock %}

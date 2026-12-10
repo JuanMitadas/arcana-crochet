@@ -106,12 +106,16 @@ class TestVitrine:
         assert produto.nome in conteudo
         assert "<html" not in conteudo
 
-    def test_detalhe_do_produto(self, client, produto, variacao):
+    def test_detalhe_do_produto(self, client, produto, variacao, cartao_ativo):
         resposta = client.get(produto.get_absolute_url())
         assert resposta.status_code == 200
         conteudo = resposta.content.decode()
         assert "R$ 129,90" in conteudo
         assert "R$ 123,41" in conteudo  # Pix price (5% off)
+
+    def test_sem_cartao_mostra_so_o_pix(self, client, produto, variacao):
+        conteudo = client.get(produto.get_absolute_url()).content.decode()
+        assert "R$ 123,41" in conteudo and "no cartão" not in conteudo
 
     def test_rascunho_nao_tem_pagina_publica(self, client, criar_produto):
         produto = criar_produto(status=Produto.Status.RASCUNHO)

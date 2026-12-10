@@ -199,7 +199,12 @@ class EstoqueForm(forms.Form):
     quantidade = forms.IntegerField(
         label="Quantidade", help_text="Positiva para entrada, negativa para saída."
     )
-    motivo = forms.CharField(label="Motivo", max_length=200, required=False)
+    motivo = forms.CharField(
+        label="Motivo",
+        max_length=200,
+        required=False,
+        help_text="Vai no e-mail de cancelamento para a cliente.",
+    )
 
     def clean_quantidade(self):
         quantidade = self.cleaned_data["quantidade"]
@@ -269,7 +274,12 @@ class EnvioForm(forms.Form):
 
 
 class CancelarForm(forms.Form):
-    motivo = forms.CharField(label="Motivo", max_length=200, required=False)
+    motivo = forms.CharField(
+        label="Motivo",
+        max_length=200,
+        required=False,
+        help_text="Vai no e-mail de cancelamento para a cliente.",
+    )
 
 
 class RespostaForm(forms.Form):

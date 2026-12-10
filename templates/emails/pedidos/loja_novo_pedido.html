@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}{% load dinheiro %}
+{% block conteudo %}
+<h1 style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;">Novo pedido {{ pedido.codigo }}</h1>
+<p style="margin:0 0 12px;">{{ pedido.cliente.nome_completo|default:pedido.cliente.email }} fez um pedido de <strong>{{ pedido.total_centavos|brl }}</strong> com {{ pedido.get_metodo_pagamento_display }}.</p>
+{% if pedido.metodo_pagamento == "pix" %}<p style="margin:0 0 12px;">Quando o Pix cair na conta, confirme o pagamento no painel. Se não for pago até {{ pedido.pagar_ate|date:"d/m \à\s H:i" }}, o pedido é cancelado sozinho.</p>{% endif %}
+{% include "emails/_itens.html" %}
+{% if pedido.observacao %}<p style="margin:0 0 4px;font-size:13px;color:#195261;">Recado</p><p style="margin:0 0 16px;">{{ pedido.observacao }}</p>{% endif %}
+<p style="margin:0;"><a href="{{ site }}{% url 'gestao:pedido' pedido.codigo %}" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Abrir no painel</a></p>
+{% endblock %}

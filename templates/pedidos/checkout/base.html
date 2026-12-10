@@ -58,8 +58,9 @@
 <footer class="mt-20 border-t border-creme-3 py-6">
   <p class="container-loja flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-xs text-ardosia">
     <span class="inline-flex items-center gap-1.5"><svg class="icone w-4 h-4" aria-hidden="true"><use href="#i-cadeado"/></svg>Conexão segura (HTTPS)</span>
-    <span class="inline-flex items-center gap-1.5"><svg class="icone w-4 h-4" aria-hidden="true"><use href="#i-escudo"/></svg>Pagamento processado pelo Asaas</span>
+    <span class="inline-flex items-center gap-1.5"><svg class="icone w-4 h-4" aria-hidden="true"><use href="#i-escudo"/></svg>{% if cartao_ativo %}Cartão processado pelo Asaas{% else %}Pix direto para a conta da loja{% endif %}</span>
     <a class="underline" href="{% url 'core:trocas' %}">Trocas e devoluções</a>
+    <a class="underline" href="{% url 'core:privacidade' %}">Privacidade</a>
   </p>
 </footer>
 {% endblock %}

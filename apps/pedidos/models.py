@@ -125,11 +125,28 @@ class Pedido(ModeloBase):
 
     endereco_entrega = models.JSONField("endereço de entrega")
     frete_servico = models.CharField("serviço de entrega", max_length=60)
+    # Nullable: Aurora DSQL can only add columns without a default (docs/deploy.md).
+    frete_codigo = models.CharField(  # noqa: DJ001
+        "código do serviço de entrega",
+        max_length=20,
+        null=True,
+        blank=True,
+        help_text="Serviço do Melhor Envio (1 = PAC, 2 = SEDEX) ou da tabela da loja.",
+    )
     frete_prazo_dias = models.PositiveSmallIntegerField("prazo de entrega (dias úteis)")
     transportadora = models.CharField(max_length=60, blank=True)
     codigo_rastreio = models.CharField("código de rastreio", max_length=40, blank=True)
     url_rastreio = models.URLField("link de rastreio", blank=True)
     observacao = models.CharField("observação do cliente", max_length=300, blank=True)
+    asaas_cobranca_id = models.CharField(  # noqa: DJ001
+        "cobrança no Asaas", max_length=40, null=True, blank=True
+    )
+    asaas_parcelamento_id = models.CharField(  # noqa: DJ001
+        "parcelamento no Asaas", max_length=40, null=True, blank=True
+    )
+    url_pagamento = models.URLField(  # noqa: DJ001
+        "página de pagamento", max_length=300, null=True, blank=True
+    )
 
     pago_em = models.DateTimeField(null=True, blank=True)
     separado_em = models.DateTimeField("em separação desde", null=True, blank=True)

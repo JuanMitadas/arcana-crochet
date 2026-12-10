@@ -32,7 +32,7 @@ from apps.catalogo.models import (
     ProdutoVariacao,
 )
 from apps.contas.models import Endereco, Usuario
-from apps.pedidos import servicos
+from apps.pedidos import emails, servicos
 from apps.pedidos.carrinho import Carrinho
 from apps.pedidos.models import Cupom, Pedido
 
@@ -153,7 +153,7 @@ class Command(BaseCommand):
             self.stdout.write("The demo data already exists. Use --limpar to recreate it.")
             return
         random.seed(7)
-        with transaction.atomic():
+        with transaction.atomic(), emails.silenciados():
             categorias = self._categorias({linha[2] for linha in linhas})
             produtos = self._produtos(categorias, linhas)
             if not pecas:

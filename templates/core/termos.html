@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block head_title %}Termos de uso | Arcana Crochet{% endblock %}
+{% block content %}
+<div class="container-loja pt-10">
+  <div class="prosa text-lg leading-relaxed">
+    <h1 class="text-5xl">Termos de uso</h1>
+    <svg class="onda" aria-hidden="true"><use href="#i-onda"/></svg>
+    <p class="mensagem mensagem--warning mt-6 !text-sm">Texto provisório. Revise com um advogado antes de publicar.</p>
+    <p class="mt-6 text-base text-ardosia">Atualizados em 10 de dezembro de 2026.</p>
+
+    <p>Estes termos valem para quem usa a loja da Arcana Crochet{% if loja.CNPJ %} (CNPJ {{ loja.CNPJ }}){% endif %} e para as compras feitas nela. Ao fazer um pedido, você concorda com eles, com a <a class="link" href="{% url 'core:privacidade' %}">política de privacidade</a> e com a <a class="link" href="{% url 'core:trocas' %}">política de trocas e devoluções</a>.</p>
+
+    <h2>As peças</h2>
+    <ul>
+      <li>Cada peça é feita à mão, então cor, tamanho e acabamento podem variar um pouco em relação às fotos e entre unidades. Essas pequenas diferenças não são defeitos.</li>
+      <li>As peças <strong>pronta entrega</strong> já estão feitas e saem depois que o pagamento é aprovado.</li>
+      <li>As peças <strong>sob encomenda</strong> começam a ser feitas depois da aprovação do pagamento. O prazo de produção aparece na página da peça e é somado ao prazo de entrega.</li>
+    </ul>
+
+    <h2>Preços e pagamento</h2>
+    <ul>
+      <li>Os preços estão em reais e podem mudar sem aviso. Vale o preço que aparece quando você confirma o pedido.</li>
+      <li><strong>Pix:</strong> pague em até {{ loja.PRAZO_PAGAMENTO_HORAS }} horas depois de confirmar o pedido. Depois desse prazo, o pedido é cancelado e as peças voltam para a vitrine.</li>
+      <li><strong>Cartão de crédito:</strong> o pagamento é feito na página segura do Asaas. O pedido só é confirmado depois que a operadora do cartão aprova a compra.</li>
+      <li>Cupons têm regras próprias (validade, valor mínimo, limite de usos) e não podem ser trocados por dinheiro.</li>
+    </ul>
+
+    <h2>Entrega</h2>
+    <ul>
+      <li>O frete e o prazo são calculados pelo CEP e aparecem antes de você confirmar o pedido. O prazo conta em dias úteis a partir do envio.</li>
+      <li>Confira o endereço antes de confirmar. Se a encomenda voltar por endereço errado ou por ninguém estar para receber, um novo envio pode ter custo.</li>
+      <li>Quando o pedido é enviado, você recebe o código de rastreio por e-mail e na página do pedido.</li>
+    </ul>
+
+    <h2>Trocas, devoluções e cancelamento</h2>
+    <p>Você pode desistir da compra em até 7 dias depois de receber a peça, e peças com defeito têm garantia de 90 dias. Os detalhes estão na <a class="link" href="{% url 'core:trocas' %}">política de trocas e devoluções</a>. Pedidos ainda não enviados podem ser cancelados pelo atendimento.</p>
+
+    <h2>Sua conta</h2>
+    <ul>
+      <li>Mantenha seus dados certos e sua senha em segredo. Os pedidos feitos na sua conta são de sua responsabilidade.</li>
+      <li>Podemos suspender contas usadas para fraude ou para desrespeitar outras pessoas, por exemplo com avaliações ofensivas.</li>
+      <li>As avaliações passam por revisão antes de aparecer na loja.</li>
+    </ul>
+
+    <h2>Fotos e criações</h2>
+    <p>As fotos, os textos, a marca e os modelos das peças são da Arcana Crochet. Não use esse conteúdo para vender ou divulgar outros produtos sem autorização.</p>
+
+    <h2>Contato e foro</h2>
+    <p>Fale com a gente em <a class="link" href="mailto:{{ loja.EMAIL_ATENDIMENTO }}">{{ loja.EMAIL_ATENDIMENTO }}</a>. Estes termos seguem as leis brasileiras, e eventuais disputas podem ser levadas ao foro da cidade de quem compra, como garante o Código de Defesa do Consumidor.</p>
+  </div>
+</div>
+{% endblock %}

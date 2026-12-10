@@ -62,6 +62,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.RegistroAcessoMiddleware",
     "apps.core.middleware.OrigemCloudFrontMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
@@ -94,6 +95,7 @@ TEMPLATES = [
                 "apps.core.contexto.loja",
                 "apps.catalogo.contexto.menu_categorias",
                 "apps.pedidos.contexto.sacola",
+                "apps.pedidos.contexto.pagamentos",
             ],
         },
     },
@@ -409,6 +411,16 @@ LOJA = {
     "CEP_ORIGEM": env("LOJA_CEP_ORIGEM", default="06700000"),
     "WHATSAPP": env("LOJA_WHATSAPP", default=""),
     "EMAIL_ATENDIMENTO": env("LOJA_EMAIL_ATENDIMENTO", default="contato@arcanacrochet.com.br"),
+    # Where the store gets new-order and payment alerts (apps/pedidos/emails.py).
+    "EMAIL_PEDIDOS": env(
+        "LOJA_EMAIL_PEDIDOS",
+        default=env("LOJA_EMAIL_ATENDIMENTO", default="contato@arcanacrochet.com.br"),
+    ),
+    # Shown on the privacy policy and terms once the MEI is open.
+    "CNPJ": env("LOJA_CNPJ", default=""),
+    # Date of the current terms of use and privacy policy. Change it whenever their text
+    # changes: the version each customer accepted at checkout is saved on their account.
+    "TERMOS_VERSAO": "2026-12-10",
     "INSTAGRAM": env("LOJA_INSTAGRAM", default="arcanacrochet"),
     # Perks bar above the header (Pix discount, installments, free shipping). Off for now.
     "FAIXA_VANTAGENS": env.bool("LOJA_FAIXA_VANTAGENS", default=False),
@@ -419,6 +431,37 @@ LOJA = {
     "PIX_CIDADE": env("LOJA_PIX_CIDADE", default=""),
     # Unpaid orders are cancelled after this many hours and their pieces go back on sale.
     "PRAZO_PAGAMENTO_HORAS": env.int("LOJA_PRAZO_PAGAMENTO_HORAS", default=24),
+}
+
+# --- Integrations -----------------------------------------------------------
+
+# Asaas: card payments on Asaas's own page (apps/pedidos/asaas.py). Without the API
+# key the store only offers Pix.
+ASAAS = {
+    # Sandbox: https://api-sandbox.asaas.com/v3 · Production: https://api.asaas.com/v3
+    "BASE_URL": env("ASAAS_BASE_URL", default="https://api-sandbox.asaas.com/v3"),
+    "API_KEY": env("ASAAS_API_KEY", default=""),
+    # Token typed when registering the webhook; Asaas sends it back on every call.
+    "WEBHOOK_TOKEN": env("ASAAS_WEBHOOK_TOKEN", default=""),
+    # Send the customer back to the order after paying. Asaas only accepts a return
+    # address on the domain registered in the account, so it's off until then.
+    "VOLTAR_PARA_LOJA": env.bool("ASAAS_VOLTAR_PARA_LOJA", default=False),
+}
+
+# Melhor Envio: real shipping quotes (apps/pedidos/melhor_envio.py). Without the token
+# the store uses the estimate table in apps/pedidos/frete.py.
+MELHOR_ENVIO = {
+    # Sandbox: https://sandbox.melhorenvio.com.br · Production: https://melhorenvio.com.br
+    "BASE_URL": env("MELHOR_ENVIO_BASE_URL", default="https://sandbox.melhorenvio.com.br"),
+    "TOKEN": env("MELHOR_ENVIO_TOKEN", default=""),
+    # Required by Melhor Envio: "App name (contact email)".
+    "USER_AGENT": env(
+        "MELHOR_ENVIO_USER_AGENT", default="Arcana Crochet (contato@arcanacrochet.com.br)"
+    ),
+    # Services to quote: 1 = Correios PAC, 2 = Correios SEDEX, 17 = Correios Mini Envios.
+    "SERVICOS": env("MELHOR_ENVIO_SERVICOS", default="1,2,17"),
+    # Business days to pack and post, added to the carrier's delivery time.
+    "DIAS_PARA_POSTAR": env.int("MELHOR_ENVIO_DIAS_PARA_POSTAR", default=1),
 }
 
 # --- Logs -------------------------------------------------------------------

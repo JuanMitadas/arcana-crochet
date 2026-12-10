@@ -72,10 +72,12 @@
             <span class="font-semibold text-verde">no Pix</span>
           </p>
           <p class="text-sm text-ardosia">{{ loja.PIX_DESCONTO_PCT }}% de desconto pagando à vista no Pix</p>
+          {% if cartao_ativo %}
           <p class="mt-3 text-base">
             ou <strong data-preco>{{ preco|brl }}</strong> no cartão, em <span data-parcelas>{{ preco|parcelas }}</span>
           </p>
-          {% if opcoes_parcelas|length > 1 %}
+          {% endif %}
+          {% if cartao_ativo and opcoes_parcelas|length > 1 %}
             <details class="mt-1 text-sm">
               <summary class="link cursor-pointer w-fit">Ver opções de parcelamento</summary>
               <ul class="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-creme-2 p-3 sm:grid-cols-2" data-lista-parcelas>

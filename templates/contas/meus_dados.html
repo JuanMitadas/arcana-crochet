@@ -1,0 +1,36 @@
+{% extends "pedidos/conta/base.html" %}
+
+{% block conta %}
+<h1 class="text-4xl">Meus dados</h1>
+<p class="mt-2 max-w-prose text-ardosia">Veja, corrija, baixe ou apague os dados que a Arcana guarda sobre você. Como eles são usados está na <a class="link" href="{% url 'core:privacidade' %}">política de privacidade</a>.</p>
+
+<form method="post" class="painel mt-6 grid gap-4 p-5 md:grid-cols-2 md:p-6" novalidate>
+  {% csrf_token %}
+  <h2 class="text-2xl md:col-span-2">Seus dados</h2>
+  {% include "gestao/_campo.html" with campo=form.nome_completo classe="md:col-span-2" %}
+  {% include "gestao/_campo.html" with campo=form.nome_exibicao %}
+  {% include "gestao/_campo.html" with campo=form.cpf %}
+  <p class="text-sm text-ardosia md:col-span-2">O e-mail e a senha mudam em <a class="link" href="{% url 'account_email' %}">E-mail</a> e <a class="link" href="{% url 'account_change_password' %}">Senha e segurança</a>; os endereços, em <a class="link" href="{% url 'pedidos:enderecos' %}">Endereços</a>.</p>
+  <div class="md:col-span-2"><button type="submit" class="btn btn-primario">Salvar</button></div>
+</form>
+
+<section class="painel mt-6 p-5 md:p-6" aria-labelledby="titulo-baixar">
+  <h2 id="titulo-baixar" class="text-2xl">Baixar uma cópia</h2>
+  <p class="mt-2 max-w-prose text-sm">Um arquivo com sua conta, endereços, pedidos e avaliações, em formato aberto (JSON), para guardar ou levar para outro serviço.</p>
+  <a class="btn btn-secundario mt-4" href="{% url 'contas:baixar_dados' %}"><svg class="icone" aria-hidden="true"><use href="#i-pacote"/></svg>Baixar meus dados</a>
+</section>
+
+<section class="painel mt-6 p-5 md:p-6" aria-labelledby="titulo-excluir">
+  <h2 id="titulo-excluir" class="text-2xl">Excluir minha conta</h2>
+  <p class="mt-2 max-w-prose text-sm">Apagamos seu nome, e-mail, CPF, endereços, avaliações e formas de entrar. Os pedidos já feitos continuam guardados pelo prazo que a lei exige (5 anos, por obrigações fiscais e do Código de Defesa do Consumidor), sem ligação com uma conta ativa. Não dá para desfazer.</p>
+  {% if pode_excluir %}
+    <form method="post" action="{% url 'contas:excluir_conta' %}" class="mt-4 flex flex-wrap items-end gap-3">
+      {% csrf_token %}
+      {% include "gestao/_campo.html" with campo=excluir_form.confirmacao classe="w-64" %}
+      <button type="submit" class="btn border border-[var(--color-alerta)] text-[var(--color-alerta)]">Excluir minha conta</button>
+    </form>
+  {% else %}
+    <p class="mensagem mt-4">Você tem pedidos em andamento. Assim que forem entregues ou cancelados, você pode excluir a conta aqui.</p>
+  {% endif %}
+</section>
+{% endblock %}
