@@ -5,6 +5,8 @@ from decimal import Decimal, InvalidOperation
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import F, Q
+from django.db.models.functions import Coalesce
 from django.utils.text import slugify
 
 from apps.catalogo.models import (
@@ -76,12 +78,21 @@ class ProdutoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["categoria"].queryset = Categoria.objects.select_related("pai").order_by(
-            "pai__nome", "ordem", "nome"
+        categoria = self.fields["categoria"]
+        # Active categories (plus the piece's own, if it was deactivated), each
+        # subcategory right under its parent.
+        visiveis = Categoria.objects.select_related("pai").filter(
+            Q(ativa=True) | Q(pk=self.instance.categoria_id)
         )
-        self.fields["categoria"].label_from_instance = lambda c: (
-            f"{c.pai.nome} › {c.nome}" if c.pai_id else c.nome
+        categoria.queryset = visiveis.order_by(
+            Coalesce("pai__ordem", "ordem"),
+            Coalesce("pai__nome", "nome"),
+            F("pai").asc(nulls_first=True),
+            "ordem",
+            "nome",
         )
+        categoria.empty_label = "Escolha uma categoria"
+        categoria.label_from_instance = lambda c: f"{c.pai.nome} › {c.nome}" if c.pai_id else c.nome
 
     def clean_custo_centavos(self):
         return self.cleaned_data["custo_centavos"] or 0
@@ -120,21 +131,32 @@ def slug_unico(nome: str) -> str:
 
 class VariacaoForm(forms.ModelForm):
     preco_ajuste_centavos = CampoReais(
-        label="Ajuste no preço (R$)", required=False, help_text="Ex.: 10,00 a mais no tamanho G."
+        label="Preço extra (R$)", required=False, help_text="Ex.: 10,00 a mais no G."
     )
     estoque_inicial = forms.IntegerField(
-        label="Estoque inicial", required=False, min_value=0, initial=0
+        label="Peças prontas",
+        required=False,
+        min_value=0,
+        initial=0,
+        help_text="Quantas já estão feitas agora.",
     )
 
     class Meta:
         model = ProdutoVariacao
         fields = ["cor", "cor_hex", "tamanho", "preco_ajuste_centavos", "ativa", "sku"]
-        widgets = {"cor_hex": forms.TextInput(attrs={"placeholder": "#17597c"})}
+        labels = {"cor_hex": "Tom da bolinha", "ativa": "À venda"}
+        widgets = {
+            "cor": forms.TextInput(attrs={"placeholder": "Ex.: Azul", "data-cor-nome": ""}),
+            # static/js/loja.js swaps this for a color picker and fills it from the name.
+            "cor_hex": forms.TextInput(attrs={"placeholder": "#17597c", "data-cor-hex": ""}),
+            "tamanho": forms.TextInput(attrs={"placeholder": "Ex.: P, M, Único"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sku"].required = False
-        self.fields["sku"].help_text = "Deixe vazio para gerar sozinho."
+        self.fields["sku"].label = "Código (SKU)"
+        self.fields["sku"].help_text = "Vazio: o sistema cria sozinho."
         if not self.instance._state.adding:
             # Stock of existing variations changes through movements, not here.
             del self.fields["estoque_inicial"]
@@ -199,12 +221,7 @@ class EstoqueForm(forms.Form):
     quantidade = forms.IntegerField(
         label="Quantidade", help_text="Positiva para entrada, negativa para saída."
     )
-    motivo = forms.CharField(
-        label="Motivo",
-        max_length=200,
-        required=False,
-        help_text="Vai no e-mail de cancelamento para a cliente.",
-    )
+    motivo = forms.CharField(label="Motivo", max_length=200, required=False)
 
     def clean_quantidade(self):
         quantidade = self.cleaned_data["quantidade"]

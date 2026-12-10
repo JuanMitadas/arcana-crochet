@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from apps.catalogo.estoque import EstoqueInsuficiente, registrar_movimentacao
-from apps.catalogo.models import MovimentacaoEstoque, Produto, ProdutoVariacao
+from apps.catalogo.models import Categoria, MovimentacaoEstoque, Produto, ProdutoVariacao
 
 Tipo = MovimentacaoEstoque.Tipo
 
@@ -157,3 +157,26 @@ class TestPainel:
         assert resposta.status_code == 200
         assert "Estoque insuficiente" in resposta.content.decode()
         assert variacao.movimentacoes.count() == 0
+
+
+@pytest.mark.django_db
+def test_migracao_das_categorias_de_roupa():
+    """catalogo 0002: clothing categories exist and Bichinhos was folded into its parent."""
+    from importlib import import_module
+
+    from django.apps import apps as registro
+
+    slugs = set(Categoria.objects.values_list("slug", flat=True))
+    assert {"blusas", "camisas", "shorts", "chapeus", "calcas"} <= slugs
+
+    amigurumis = Categoria.objects.create(nome="Amigurumis", slug="amigurumis")
+    bichinhos = Categoria.objects.create(nome="Bichinhos", slug="bichinhos", pai=amigurumis)
+    urso = Produto.objects.create(
+        categoria=bichinhos, nome="Urso", slug="urso", preco_centavos=100,
+        peso_g=1, altura_cm=1, largura_cm=1, comprimento_cm=1,
+    )  # fmt: skip
+    import_module("apps.catalogo.migrations.0002_categorias_roupas").ajustar(registro, None)
+    urso.refresh_from_db()
+    assert urso.categoria == amigurumis
+    assert not Categoria.objects.filter(slug="bichinhos").exists()
+    assert Categoria.objects.filter(slug="blusas").count() == 1  # running again adds nothing

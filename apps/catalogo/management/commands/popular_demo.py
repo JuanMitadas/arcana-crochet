@@ -50,19 +50,20 @@ CORES = {
 
 CATEGORIAS = [
     ("amigurumis", "Amigurumis", "Bichinhos e criaturas para abraçar.", None),
-    ("bichinhos", "Bichinhos", "Ursos, coelhos e companhia.", "amigurumis"),
     ("seres-magicos", "Seres mágicos", "Criaturas do mar e do céu.", "amigurumis"),
     ("bolsas", "Bolsas", "Para levar o dia a dia com charme.", None),
     ("casa", "Casa", "Cestos e detalhes que aquecem.", None),
     ("acessorios", "Acessórios", "Gorros, cachecóis e mimos.", None),
 ]
+# The clothing categories (Blusas, Camisas...) come from migration catalogo 0002, so
+# --limpar never deletes them.
 
 # slug, name, category, shape, price, sale price, availability, lead time, colors,
 # sizes, material, featured, stock per variation
 PRODUTOS = [
-    ("urso-ursolino", "Urso Ursolino", "bichinhos", "urso", 12990, None, "pronta_entrega", None,
+    ("urso-ursolino", "Urso Ursolino", "amigurumis", "urso", 12990, None, "pronta_entrega", None,
      ["Azul Arcana", "Mostarda", "Terracota"], [], "Algodão egípcio", True, 3),
-    ("coelha-lua", "Coelha Lua", "bichinhos", "coelho", 11990, 9990, "pronta_entrega", None,
+    ("coelha-lua", "Coelha Lua", "amigurumis", "coelho", 11990, 9990, "pronta_entrega", None,
      ["Mostarda", "Creme", "Rosa antigo"], [], "Algodão egípcio", True, 2),
     ("polvo-maresia", "Polvo Maresia", "seres-magicos", "polvo", 8990, None, "pronta_entrega",
      None, ["Terracota", "Lilás", "Verde-mar"], [], "Fio de algodão", False, 4),
@@ -84,9 +85,9 @@ PRODUTOS = [
      ["Petróleo", "Azul Arcana", "Terracota"], ["Infantil", "Adulto"], "Lã merino", True, 0),
     ("cachecol-aurora", "Cachecol Aurora", "acessorios", "cachecol", 11990, 9990,
      "pronta_entrega", None, ["Terracota", "Lilás"], [], "Lã merino", False, 2),
-    ("urso-noturno", "Urso Noturno", "bichinhos", "urso", 13990, None, "pronta_entrega", None,
+    ("urso-noturno", "Urso Noturno", "amigurumis", "urso", 13990, None, "pronta_entrega", None,
      ["Petróleo", "Cinza névoa"], [], "Algodão egípcio", False, 1),
-    ("coelho-orvalho", "Coelho Orvalho", "bichinhos", "coelho", 10990, None, "sob_encomenda", 10,
+    ("coelho-orvalho", "Coelho Orvalho", "amigurumis", "coelho", 10990, None, "sob_encomenda", 10,
      ["Creme", "Lilás", "Verde-mar"], [], "Algodão egípcio", False, 0),
 ]  # fmt: skip
 

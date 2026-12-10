@@ -487,6 +487,77 @@
     });
   }
 
+  /* --- Panel: piece colors and extra variation rows ------------------- */
+  // Common crochet yarn colors, so the swatch fills itself from the name.
+  const CORES = {
+    amarelo: "#e9c84a", "amarelo mostarda": "#c9a227", mostarda: "#c9a227",
+    azul: "#3f6fa8", "azul bebê": "#a9c8e8", "azul bebe": "#a9c8e8", "azul marinho": "#1f2f57",
+    marinho: "#1f2f57", "azul petróleo": "#1f5c63", "azul petroleo": "#1f5c63",
+    turquesa: "#2e9a9c", verde: "#4a8a4e", "verde água": "#8fd1c1", "verde agua": "#8fd1c1",
+    "verde musgo": "#5d6b3a", "verde oliva": "#7a7a3a", "verde menta": "#a8dcc3", menta: "#a8dcc3",
+    vermelho: "#c0392b", vinho: "#6d1f2f", bordô: "#6d1f2f", bordo: "#6d1f2f",
+    rosa: "#e79ab2", "rosa bebê": "#f4c6d4", "rosa bebe": "#f4c6d4", "rosa antigo": "#d8a1a4",
+    pink: "#e0457b", lilás: "#b7a3d6", lilas: "#b7a3d6", roxo: "#6e4a9e", lavanda: "#c4b5e0",
+    laranja: "#e67e3a", terracota: "#c8775a", coral: "#f08a73", salmão: "#f2a28a", salmao: "#f2a28a",
+    marrom: "#7a5034", caramelo: "#b5793e", bege: "#e3d3b5", nude: "#e2c4a8", areia: "#d9c7a3",
+    cru: "#efe6d2", creme: "#f6efd9", "off white": "#f5f1e6", branco: "#ffffff",
+    cinza: "#9aa0a6", "cinza claro": "#cfd3d6", grafite: "#4a4f55", preto: "#1d1d1d",
+    dourado: "#c9a54a", prata: "#c0c4c8",
+  };
+  const normalizarCor = (texto) => texto.trim().toLowerCase().replace(/\s+/g, " ");
+
+  function iniciarCores(raiz = document) {
+    raiz.querySelectorAll("input[data-cor-hex]").forEach((texto) => {
+      if (texto.dataset.pronto) return;
+      texto.dataset.pronto = "1";
+      const linha = texto.closest("[data-variacao]");
+      const nome = linha && linha.querySelector("input[data-cor-nome]");
+      // A swatch the browser opens as a color picker; the hex field stays as the
+      // value that's sent, out of sight.
+      const amostra = document.createElement("input");
+      amostra.type = "color";
+      amostra.className = "seletor-cor";
+      amostra.title = "Ajustar o tom da bolinha";
+      amostra.setAttribute("aria-label", "Tom da bolinha");
+      amostra.value = /^#[0-9a-f]{6}$/i.test(texto.value) ? texto.value : "#ffffff";
+      amostra.dataset.vazia = texto.value ? "" : "1";
+      texto.hidden = true;
+      texto.before(amostra);
+      amostra.addEventListener("input", () => {
+        texto.value = amostra.value;
+        amostra.dataset.vazia = "";
+        texto.dataset.manual = "1";
+      });
+      if (nome) {
+        nome.addEventListener("input", () => {
+          if (texto.dataset.manual) return; // a tone picked by hand wins
+          const hex = CORES[normalizarCor(nome.value)];
+          texto.value = hex || "";
+          amostra.value = hex || "#ffffff";
+          amostra.dataset.vazia = hex ? "" : "1";
+        });
+      }
+    });
+  }
+
+  function iniciarVariacoes() {
+    const botao = document.querySelector("[data-adicionar-variacao]");
+    const modelo = document.querySelector("template[data-variacao-modelo]");
+    const lista = document.querySelector("[data-variacoes]");
+    const total = document.querySelector('input[name$="-TOTAL_FORMS"][name^="variacoes"]');
+    if (!botao || !modelo || !lista || !total) return;
+    botao.hidden = false;
+    botao.addEventListener("click", () => {
+      const indice = Number(total.value);
+      const html = modelo.innerHTML.replaceAll("__prefix__", String(indice));
+      const novo = document.createRange().createContextualFragment(html).firstElementChild;
+      lista.append(novo);
+      total.value = String(indice + 1);
+      iniciarCores(novo);
+      novo.querySelector("input:not([type=hidden])")?.focus();
+    });
+  }
+
   function iniciar(raiz = document) {
     iniciarCarrosseis(raiz);
     iniciarCep(raiz);
@@ -502,6 +573,8 @@
     iniciarEntrega();
     iniciarTopoCompacto();
     iniciarEnvioFotos();
+    iniciarCores();
+    iniciarVariacoes();
   });
 
   // Content swapped in by HTMX (filters, bag) gets the behaviors too

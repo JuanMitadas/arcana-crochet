@@ -1210,6 +1210,33 @@
     color: var(--color-azul);
   }
 
+  /* Color swatch next to a variation's color name (panel, static/js/loja.js) */
+  .seletor-cor {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.2rem;
+    border: 1px solid var(--color-creme-3);
+    border-radius: 999px;
+    background: #fffef6;
+    cursor: pointer;
+  }
+  .seletor-cor::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .seletor-cor::-webkit-color-swatch {
+    border: none;
+    border-radius: 999px;
+  }
+  .seletor-cor::-moz-color-swatch {
+    border: none;
+    border-radius: 999px;
+  }
+  .seletor-cor[data-vazia="1"] {
+    border-style: dashed;
+    border-color: var(--color-ardosia);
+  }
+
   /* Fields rendered by the store's templates */
   .campo {
     display: flex;

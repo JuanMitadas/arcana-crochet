@@ -1,0 +1,24 @@
+{# One variation of the piece. Needs: vform (a VariacaoForm). #}
+<div class="rounded-2xl border border-creme-3 p-4" data-variacao>
+  {% for oculto in vform.hidden_fields %}{{ oculto }}{% endfor %}
+  {% for erro in vform.non_field_errors %}<p class="erro mb-2">{{ erro }}</p>{% endfor %}
+  <div class="grid items-start gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="campo">
+      <label for="{{ vform.cor.id_for_label }}">Cor</label>
+      <div class="flex items-center gap-2">
+        {{ vform.cor }}
+        <span class="contents" data-cor-hex-campo>{{ vform.cor_hex }}</span>
+      </div>
+      <span class="ajuda">A bolinha mostra a cor na página da peça. Ela é preenchida pelo nome; toque nela para ajustar.</span>
+      {% for erro in vform.cor.errors %}<span class="erro">{{ erro }}</span>{% endfor %}
+      {% for erro in vform.cor_hex.errors %}<span class="erro">{{ erro }}</span>{% endfor %}
+    </div>
+    {% include "gestao/_campo.html" with campo=vform.tamanho sem_opcional=True %}
+    {% include "gestao/_campo.html" with campo=vform.preco_ajuste_centavos sem_opcional=True %}
+  </div>
+  <div class="mt-3 grid items-start gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    {% include "gestao/_campo.html" with campo=vform.sku sem_opcional=True %}
+    {% if vform.estoque_inicial %}{% include "gestao/_campo.html" with campo=vform.estoque_inicial sem_opcional=True %}{% else %}<span></span>{% endif %}
+    {% include "gestao/_campo.html" with campo=vform.ativa classe="sm:pt-10" %}
+  </div>
+</div>

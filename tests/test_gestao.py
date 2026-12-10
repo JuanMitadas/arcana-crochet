@@ -8,7 +8,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
 from apps.avaliacoes.models import Avaliacao
-from apps.catalogo.models import Produto, ProdutoFoto
+from apps.catalogo.models import Categoria, Produto, ProdutoFoto
 from apps.contas.models import Usuario
 from apps.gestao.forms import CampoReais
 from apps.pedidos import servicos
@@ -189,6 +189,30 @@ class TestPecas:
         assert variacao.movimentacoes.get().autor == admin_usuario
         assert produto.especificacoes.get().valor == "10 cm"
         assert "lilas" in Produto.objects.get(pk=produto.pk).busca
+
+    def test_varias_variacoes_de_uma_vez(self, equipe, categoria):
+        # What the "Adicionar cor ou tamanho" button sends: more rows, TOTAL_FORMS raised.
+        dados = _dados_peca(categoria, **{"variacoes-TOTAL_FORMS": "3"})
+        for i, (cor, tamanho) in enumerate([("Rosa", "M"), ("", "")], start=1):
+            dados.update({
+                f"variacoes-{i}-cor": cor,
+                f"variacoes-{i}-cor_hex": "",
+                f"variacoes-{i}-tamanho": tamanho,
+                f"variacoes-{i}-preco_ajuste_centavos": "",
+                f"variacoes-{i}-ativa": "on",
+                f"variacoes-{i}-sku": "",
+                f"variacoes-{i}-estoque_inicial": "0",
+            })  # fmt: skip
+        equipe.post("/gestao/pecas/nova/", dados)
+        produto = Produto.objects.get(nome="Polvo Marinho")
+        # the blank third row is ignored
+        assert sorted(produto.variacoes.values_list("cor", flat=True)) == ["Lilás", "Rosa"]
+
+    def test_categorias_com_a_pai_antes_e_rotulo_em_portugues(self, equipe, categoria):
+        filha = Categoria.objects.create(nome="Ursos", slug="ursos", pai=categoria)
+        html = equipe.get("/gestao/pecas/nova/").content.decode()
+        assert "Escolha uma categoria" in html
+        assert html.index(f">{categoria.nome}<") < html.index(f">{categoria.nome} › {filha.nome}<")
 
     def test_exige_uma_variacao(self, equipe, categoria):
         dados = _dados_peca(categoria, **{"variacoes-0-cor": "", "variacoes-0-cor_hex": ""})

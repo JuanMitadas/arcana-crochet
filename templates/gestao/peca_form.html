@@ -55,25 +55,18 @@
   <fieldset class="painel p-5" {% if not pode_editar %}disabled{% endif %}>
     <legend class="sr-only">Cores e tamanhos</legend>
     <h2 class="text-2xl">Cores e tamanhos</h2>
-    <p class="mt-1 text-sm text-ardosia">Uma linha para cada combinação vendida. Peça de um jeito só: preencha uma linha sem cor e sem tamanho. Para mais linhas, salve e uma nova linha vazia aparece.</p>
+    <p class="mt-1 max-w-prose text-sm text-ardosia">Cada linha é uma opção que a cliente escolhe na página da peça, por exemplo Azul P e Azul M. Se a peça só tem um jeito, use uma linha só, sem cor e sem tamanho. Linhas deixadas em branco são ignoradas.</p>
     {{ variacoes.management_form }}
     {% for erro in variacoes.non_form_errors %}<p class="mensagem mensagem--error mt-3">{{ erro }}</p>{% endfor %}
-    <div class="mt-4 flex flex-col gap-4">
+    <div class="mt-4 flex flex-col gap-4" data-variacoes>
       {% for vform in variacoes %}
-        <div class="rounded-2xl border border-creme-3 p-4">
-          {% for oculto in vform.hidden_fields %}{{ oculto }}{% endfor %}
-          <div class="grid gap-3 sm:grid-cols-6">
-            {% include "gestao/_campo.html" with campo=vform.cor classe="sm:col-span-2" %}
-            {% include "gestao/_campo.html" with campo=vform.cor_hex classe="sm:col-span-1" %}
-            {% include "gestao/_campo.html" with campo=vform.tamanho classe="sm:col-span-1" %}
-            {% include "gestao/_campo.html" with campo=vform.preco_ajuste_centavos classe="sm:col-span-2" %}
-            {% include "gestao/_campo.html" with campo=vform.sku classe="sm:col-span-3" %}
-            {% if vform.estoque_inicial %}{% include "gestao/_campo.html" with campo=vform.estoque_inicial classe="sm:col-span-2" %}{% endif %}
-            {% include "gestao/_campo.html" with campo=vform.ativa classe="sm:col-span-1 self-end" %}
-          </div>
-        </div>
+        {% include "gestao/_variacao.html" %}
       {% endfor %}
     </div>
+    {% if pode_editar %}
+      <template data-variacao-modelo>{% include "gestao/_variacao.html" with vform=variacoes.empty_form %}</template>
+      <button type="button" class="btn btn-secundario mt-4" data-adicionar-variacao hidden><svg class="icone" aria-hidden="true"><use href="#i-mais"/></svg>Adicionar cor ou tamanho</button>
+    {% endif %}
   </fieldset>
 
   <fieldset class="painel p-5" {% if not pode_editar %}disabled{% endif %}>
