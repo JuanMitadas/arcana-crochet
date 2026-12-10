@@ -295,8 +295,9 @@ def test_popular_demo_so_algumas_pecas(client, settings, tmp_path):
     assert len(produtos) == 3
     # One piece from each of three top-level categories, and only their categories.
     assert len({p.categoria.pai_id or p.categoria_id for p in produtos}) == 3
+    # The clothing categories come from a migration; the demo only adds what it needs.
     assert set(Categoria.objects.values_list("slug", flat=True)) == {
-        "amigurumis", "bichinhos", "bolsas", "casa",
+        "amigurumis", "bolsas", "casa", "blusas", "camisas", "shorts", "chapeus", "calcas",
     }  # fmt: skip
     assert not Pedido.objects.exists() and not Usuario.objects.exists()
     assert client.get("/loja/").status_code == 200
