@@ -1,25 +1,35 @@
+import hmac
+import json
+import logging
+from contextlib import suppress
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Prefetch
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from apps.avaliacoes.models import Avaliacao
 from apps.catalogo.models import Produto, ProdutoFoto, ProdutoVariacao
+from apps.contas import cpf as modulo_cpf
 from apps.contas.models import Endereco
 from apps.core import precos
 
-from . import pix, servicos
+from . import asaas, pix, servicos
 from .carrinho import Carrinho
 from .forms import AvaliacaoForm, EnderecoForm
 from .frete import cep_valido, limpar_cep
 from .models import Pedido, PedidoItem
 
 CHAVE_CHECKOUT = "checkout"
+
+logger = logging.getLogger(__name__)
 
 
 # --- Bag -------------------------------------------------------------------
@@ -104,8 +114,8 @@ def calcular_frete(request):
     carrinho = Carrinho(request)
     if "cep" in request.POST:
         carrinho.cep = limpar_cep(request.POST["cep"])
-    if request.POST.get("frete") in ("pac", "sedex"):
-        carrinho.frete_codigo = request.POST["frete"]
+    if request.POST.get("frete"):
+        carrinho.frete_codigo = request.POST["frete"][:20]
     carrinho.salvar()
     if request.POST.get("voltar") == "entrega":
         return redirect("pedidos:checkout_entrega")
@@ -212,8 +222,8 @@ def checkout_entrega(request):
             )
         if selecionado:
             carrinho.cep = selecionado.cep
-            if request.POST.get("frete") in ("pac", "sedex"):
-                carrinho.frete_codigo = request.POST["frete"]
+            if request.POST.get("frete"):
+                carrinho.frete_codigo = request.POST["frete"][:20]
             carrinho.salvar()
             _guardar_estado(request, endereco=str(selecionado.pk))
             if request.POST.get("acao") == "atualizar":
@@ -255,9 +265,22 @@ def checkout_pagamento(request):
 
     estado = _estado(request)
     opcoes = precos.opcoes_parcelamento(carrinho.total_centavos)
+    cartao_ativo = asaas.configurado()
+    metodos = Pedido.Metodo.values if cartao_ativo else [Pedido.Metodo.PIX]
+    cpf = request.user.cpf or ""
+    erro_cpf = ""
     if request.method == "POST":
         metodo = request.POST.get("metodo")
-        if metodo in Pedido.Metodo.values:
+        cpf = request.POST.get("cpf", cpf)
+        if metodo == Pedido.Metodo.CARTAO and metodo in metodos:
+            # Asaas needs the buyer's CPF to create a card charge.
+            if modulo_cpf.valido(cpf):
+                if request.user.cpf != modulo_cpf.limpar(cpf):
+                    request.user.cpf = modulo_cpf.limpar(cpf)
+                    request.user.save(update_fields=["cpf"])
+            else:
+                erro_cpf = "Digite um CPF válido para pagar com cartão."
+        if metodo in metodos and not erro_cpf:
             try:
                 parcelas = int(request.POST.get("parcelas", 1))
             except ValueError:
@@ -265,7 +288,8 @@ def checkout_pagamento(request):
             parcelas = max(1, min(parcelas, len(opcoes))) if metodo == "cartao" else 1
             _guardar_estado(request, metodo=metodo, parcelas=parcelas)
             return redirect("pedidos:checkout_revisao")
-        messages.error(request, "Escolha uma forma de pagamento.")
+        if not erro_cpf:
+            messages.error(request, "Escolha uma forma de pagamento.")
 
     return render(
         request,
@@ -274,9 +298,12 @@ def checkout_pagamento(request):
             carrinho,
             "pagamento",
             endereco=endereco,
-            metodo=estado.get("metodo", "pix"),
+            metodo=request.POST.get("metodo") or estado.get("metodo", "pix"),
             parcelas=estado.get("parcelas", 1),
             opcoes_parcelas=opcoes,
+            cartao_ativo=cartao_ativo,
+            cpf=modulo_cpf.formatar(cpf),
+            erro_cpf=erro_cpf,
         ),
     )
 
@@ -290,13 +317,15 @@ def checkout_revisao(request):
     estado = _estado(request)
     if endereco is None or not cep_valido(carrinho.cep):
         return redirect("pedidos:checkout_entrega")
-    if estado.get("metodo") not in Pedido.Metodo.values:
+    if estado.get("metodo") not in Pedido.Metodo.values or (
+        estado["metodo"] == Pedido.Metodo.CARTAO and not asaas.configurado()
+    ):
         return redirect("pedidos:checkout_pagamento")
 
     metodo, parcelas = estado["metodo"], estado.get("parcelas", 1)
     if request.method == "POST":
         if not request.POST.get("aceite"):
-            messages.error(request, "Para continuar, aceite os termos e a política de trocas.")
+            messages.error(request, "Para continuar, aceite os termos e as políticas da loja.")
         else:
             try:
                 pedido = servicos.criar_pedido(
@@ -306,11 +335,15 @@ def checkout_revisao(request):
                     metodo,
                     parcelas,
                     observacao=request.POST.get("observacao", "")[:300],
+                    request=request,
                 )
             except ValidationError as erro:
                 messages.error(request, erro.messages[0])
                 return redirect("pedidos:sacola")
             request.session.pop(CHAVE_CHECKOUT, None)
+            _registrar_aceite(request.user)
+            if pedido.metodo_pagamento == Pedido.Metodo.CARTAO:
+                return redirect("pedidos:pagar_cartao", codigo=pedido.codigo)
             return redirect(f"{pedido.get_absolute_url()}?novo=1")
 
     total = carrinho.total_pix_centavos if metodo == "pix" else carrinho.total_centavos
@@ -330,6 +363,15 @@ def checkout_revisao(request):
             else None,
         ),
     )
+
+
+def _registrar_aceite(usuario):
+    """Keep which version of the terms the customer accepted, and when."""
+    versao = settings.LOJA["TERMOS_VERSAO"]
+    if usuario.termos_versao != versao:
+        usuario.termos_versao = versao
+        usuario.termos_aceitos_em = timezone.now()
+        usuario.save(update_fields=["termos_versao", "termos_aceitos_em"])
 
 
 # --- My account ------------------------------------------------------------
@@ -383,6 +425,73 @@ def pedido_detalhe(request, codigo):
 
 
 @login_required
+def pagar_cartao(request, codigo):
+    """Send the customer to Asaas's payment page, creating the charge the first time."""
+    pedido = get_object_or_404(
+        Pedido,
+        codigo=codigo,
+        cliente=request.user,
+        metodo_pagamento=Pedido.Metodo.CARTAO,
+    )
+    if pedido.status != Pedido.Status.AGUARDANDO_PAGAMENTO:
+        return redirect(pedido)
+    if not asaas.configurado():
+        messages.error(request, "O pagamento com cartão não está disponível agora.")
+        return redirect(pedido)
+    try:
+        url = asaas.cobrar_cartao(
+            pedido, url_retorno=request.build_absolute_uri(pedido.get_absolute_url())
+        )
+    except asaas.ErroAsaas as erro:
+        messages.error(request, f"Não foi possível abrir o pagamento: {erro}")
+        return redirect(pedido)
+    return redirect(url)
+
+
+@csrf_exempt
+@require_POST
+def webhook_asaas(request):
+    """Asaas tells the store about payments here (set up in Asaas → Integrações → Webhooks).
+
+    The token typed there comes back in the ``asaas-access-token`` header. Answers 200
+    for every authentic call, even ones that change nothing, so Asaas doesn't retry
+    them or pause the queue; deliveries can repeat, and marking an already paid order
+    changes nothing.
+    """
+    esperado = settings.ASAAS["WEBHOOK_TOKEN"]
+    recebido = request.headers.get("asaas-access-token", "")
+    if not esperado or not hmac.compare_digest(esperado, recebido):
+        return HttpResponse(status=401)
+    try:
+        dados = json.loads(request.body)
+    except ValueError:
+        return HttpResponse(status=400)
+
+    evento = dados.get("event", "")
+    pagamento = dados.get("payment") or {}
+    pedido = Pedido.objects.filter(codigo=pagamento.get("externalReference") or "").first()
+    if pedido is None:
+        logger.info("Asaas %s for unknown reference %r", evento, pagamento.get("externalReference"))
+        return HttpResponse("ok")
+
+    if evento in ("PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"):
+        if pedido.status == Pedido.Status.AGUARDANDO_PAGAMENTO:
+            # Paid meanwhile by another delivery of the same event: nothing to do.
+            with suppress(ValidationError):
+                servicos.marcar_pago(pedido, request=request)
+        elif pedido.status == Pedido.Status.CANCELADO:
+            logger.error("Order %s was paid on Asaas after being cancelled", pedido.codigo)
+    elif evento in (
+        "PAYMENT_REFUNDED",
+        "PAYMENT_PARTIALLY_REFUNDED",
+        "PAYMENT_CHARGEBACK_REQUESTED",
+        "PAYMENT_CHARGEBACK_DISPUTE",
+    ):
+        logger.warning("Asaas %s for order %s: check the Asaas dashboard", evento, pedido.codigo)
+    return HttpResponse("ok")
+
+
+@login_required
 @require_POST
 def simular_pagamento(request, codigo):
     """Development only: approve the payment without Asaas, to test the flow."""
@@ -390,7 +499,7 @@ def simular_pagamento(request, codigo):
         raise Http404
     pedido = get_object_or_404(Pedido, codigo=codigo, cliente=request.user)
     try:
-        servicos.marcar_pago(pedido)
+        servicos.marcar_pago(pedido, request=request)
         messages.success(request, "Pagamento aprovado (simulação).")
     except ValidationError as erro:
         messages.error(request, erro.messages[0])

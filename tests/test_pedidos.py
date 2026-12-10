@@ -155,7 +155,11 @@ class TestTelas:
         )
         assert "PAC" in resposta.content.decode() and "SEDEX" in resposta.content.decode()
 
-    def test_checkout_completo(self, client, cliente, endereco, pronta):
+    def test_checkout_completo(self, client, cliente, endereco, pronta, cartao_ativo, monkeypatch):
+        monkeypatch.setattr(
+            "apps.pedidos.asaas.cobrar_cartao",
+            lambda pedido, url_retorno="": "https://asaas.test/i/1",
+        )
         client.post("/sacola/adicionar/", {"variacao": pronta.pk, "quantidade": 1})
         assert client.get("/checkout/").url == "/checkout/identificacao/"
         client.force_login(cliente)
@@ -164,13 +168,30 @@ class TestTelas:
             "/checkout/entrega/", {"endereco": str(endereco.pk), "frete": "sedex"}
         )
         assert resposta.url == "/checkout/pagamento/"
-        resposta = client.post("/checkout/pagamento/", {"metodo": "cartao", "parcelas": "2"})
+        resposta = client.post(
+            "/checkout/pagamento/", {"metodo": "cartao", "parcelas": "2", "cpf": "529.982.247-25"}
+        )
         assert resposta.url == "/checkout/revisao/"
         assert "2x de" in client.get("/checkout/revisao/").content.decode()
         resposta = client.post("/checkout/revisao/", {"aceite": "1"})
         pedido = Pedido.objects.get(cliente=cliente)
+        # Card: straight to Asaas's payment page
+        assert resposta.url == f"/minha-conta/pedidos/{pedido.codigo}/pagar/"
+        assert client.get(resposta.url).url == "https://asaas.test/i/1"
+        assert pedido.frete_servico == "SEDEX" and pedido.frete_codigo == "sedex"
+        assert pedido.parcelas == 2
+        cliente.refresh_from_db()
+        assert cliente.cpf == "52998224725"
+        assert "Pagar" in client.get(pedido.get_absolute_url()).content.decode()
+
+    def test_checkout_pix_vai_para_o_pedido(self, client, cliente, endereco, pronta):
+        client.force_login(cliente)
+        client.post("/sacola/adicionar/", {"variacao": pronta.pk, "quantidade": 1})
+        client.post("/checkout/entrega/", {"endereco": str(endereco.pk)})
+        client.post("/checkout/pagamento/", {"metodo": "pix"})
+        resposta = client.post("/checkout/revisao/", {"aceite": "1"})
+        pedido = Pedido.objects.get(cliente=cliente)
         assert resposta.url == f"{pedido.get_absolute_url()}?novo=1"
-        assert pedido.frete_servico == "SEDEX" and pedido.parcelas == 2
         assert "Pedido recebido" in client.get(resposta.url).content.decode()
 
     def test_checkout_cadastra_endereco_novo(self, client, cliente, pronta):

@@ -1,0 +1,7 @@
+{% load dinheiro %}{% autoescape off %}Pagamento aprovado: {{ pedido.codigo }}
+
+O pagamento de {{ pedido.total_centavos|brl }} ({{ pedido.get_metodo_pagamento_display }}{% if pedido.parcelas > 1 %}, {{ pedido.parcelas }}x{% endif %}) foi aprovado. O pedido já pode ser separado.
+
+{% include "emails/_itens.txt" %}
+Abrir no painel: {{ site }}{% url 'gestao:pedido' pedido.codigo %}
+{% endautoescape %}

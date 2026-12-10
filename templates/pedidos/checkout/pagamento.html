@@ -19,6 +19,7 @@
       <span class="escolha__extra w-full pl-8 text-sm text-ardosia">Depois de confirmar, mostramos o QR Code e o código copia e cola. Você tem até {{ loja.PRAZO_PAGAMENTO_HORAS }} horas para pagar.</span>
     </label>
 
+    {% if cartao_ativo %}
     <label class="escolha flex-wrap">
       <input type="radio" name="metodo" value="cartao" {% if metodo == "cartao" %}checked{% endif %}>
       <span class="flex-1">
@@ -31,9 +32,16 @@
         <select id="parcelas" name="parcelas" class="sm:!w-80" aria-labelledby="rotulo-parcelas">
           {% for opcao in opcoes_parcelas %}<option value="{{ opcao.vezes }}" {% if opcao.vezes == parcelas %}selected{% endif %}>{{ opcao.vezes }}x de {{ opcao.valor_parcela_centavos|brl }} sem juros</option>{% endfor %}
         </select>
-        <span class="mt-2 flex items-center gap-1.5 text-xs text-ardosia"><svg class="icone w-4 h-4" aria-hidden="true"><use href="#i-cadeado"/></svg>Os dados do cartão são digitados no ambiente seguro do Asaas. A Arcana nunca vê nem guarda o número.</span>
+        <span class="campo mt-3 sm:!w-80">
+          <span id="rotulo-cpf" class="block text-sm font-semibold">Seu CPF</span>
+          <input id="cpf" name="cpf" value="{{ cpf }}" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" aria-labelledby="rotulo-cpf" aria-describedby="ajuda-cpf"{% if erro_cpf %} aria-invalid="true"{% endif %}>
+          <span id="ajuda-cpf" class="ajuda">O sistema de pagamento pede o CPF de quem compra.</span>
+          {% if erro_cpf %}<span class="erro">{{ erro_cpf }}</span>{% endif %}
+        </span>
+        <span class="mt-2 flex items-center gap-1.5 text-xs text-ardosia"><svg class="icone w-4 h-4" aria-hidden="true"><use href="#i-cadeado"/></svg>Depois de confirmar o pedido, você digita os dados do cartão no ambiente seguro do Asaas. A Arcana nunca vê nem guarda o número.</span>
       </span>
     </label>
+    {% endif %}
   </fieldset>
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-4">

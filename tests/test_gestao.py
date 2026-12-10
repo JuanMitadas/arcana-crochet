@@ -249,6 +249,23 @@ class TestPecas:
         equipe.post(f"/gestao/pecas/{produto.pk}/fotos/{primeira.pk}/apagar/")
         assert list(ProdutoFoto.objects.filter(produto=produto)) == [segunda]
 
+    def test_fotos_uma_por_vez_respondem_json(self, equipe, produto, settings, tmp_path):
+        # What static/js/loja.js does: one photo per request, the total on the last one.
+        settings.MEDIA_ROOT = tmp_path
+        url = f"/gestao/pecas/{produto.pk}/fotos/"
+        primeira = equipe.post(url, {"fotos": _foto("a.png")}, headers={"X-Fotos-Lote": "2"})
+        assert primeira.status_code == 200 and primeira.json() == {"enviadas": 1}
+        ultima = equipe.post(
+            url, {"fotos": _foto("b.png")}, headers={"X-Fotos-Lote": "2", "X-Fotos-Ultima": "1"}
+        )
+        assert ultima.json() == {"enviadas": 1}
+        assert produto.fotos.count() == 2
+        html = equipe.get(f"/gestao/pecas/{produto.pk}/").content.decode()
+        assert html.count("2 fotos adicionadas.") == 1
+
+        invalida = equipe.post(url, {"fotos": _foto("c.txt")}, headers={"X-Fotos-Lote": "1"})
+        assert invalida.status_code == 400 and invalida.json()["erro"]
+
     def test_busca_e_filtro(self, equipe, criar_produto):
         criar_produto(nome="Coração de Crochê", slug="coracao", status="ativo")
         criar_produto(nome="Bolsa Praia", slug="bolsa", status="rascunho")

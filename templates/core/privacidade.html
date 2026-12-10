@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block head_title %}Política de privacidade | Arcana Crochet{% endblock %}
+{% block content %}
+<div class="container-loja pt-10">
+  <div class="prosa text-lg leading-relaxed">
+    <h1 class="text-5xl">Política de privacidade</h1>
+    <svg class="onda" aria-hidden="true"><use href="#i-onda"/></svg>
+    <p class="mensagem mensagem--warning mt-6 !text-sm">Texto provisório. Revise com um advogado antes de publicar.</p>
+    <p class="mt-6 text-base text-ardosia">Atualizada em 10 de dezembro de 2026.</p>
+
+    <p>Esta política explica quais dados a Arcana Crochet{% if loja.CNPJ %} (CNPJ {{ loja.CNPJ }}){% endif %}, controladora dos dados, coleta quando você usa a loja, para que servem, com quem são compartilhados e como você exerce seus direitos pela Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+    <h2>Quais dados coletamos e por quê</h2>
+    <ul>
+      <li><strong>Conta</strong> (e-mail, senha guardada de forma cifrada, nome e, se quiser, um nome para as avaliações): para você entrar, comprar e acompanhar seus pedidos. Base legal: execução do contrato.</li>
+      <li><strong>Entrega</strong> (nome de quem recebe, telefone e endereço): para calcular o frete e entregar. Base legal: execução do contrato.</li>
+      <li><strong>CPF</strong>, só se você pagar com cartão: a empresa de pagamentos exige para criar a cobrança. Base legal: execução do contrato. Os dados do cartão são digitados na página do Asaas e nunca passam pela nossa loja.</li>
+      <li><strong>Pedidos</strong> (o que comprou, quando, quanto pagou e o endereço usado): para entregar, atender trocas e garantias e cumprir obrigações fiscais e do Código de Defesa do Consumidor. Bases legais: execução do contrato e cumprimento de obrigação legal.</li>
+      <li><strong>Avaliações</strong> que você escreve: publicadas na página da peça, com o nome que você escolher, depois de revisadas. Base legal: execução do contrato (você pede a publicação ao enviar).</li>
+      <li><strong>Registros de acesso</strong> (data, hora, endereço IP e página acessada): exigidos pelo Marco Civil da Internet e usados para a segurança da loja contra fraudes e invasões. Bases legais: cumprimento de obrigação legal e legítimo interesse.</li>
+    </ul>
+    <p>Não vendemos seus dados, não fazemos perfil de consumo e não enviamos propaganda. Os e-mails da loja são só sobre sua conta e seus pedidos.</p>
+
+    <h2>Com quem compartilhamos</h2>
+    <p>Só com as empresas necessárias para a loja funcionar, e apenas o que cada uma precisa:</p>
+    <ul>
+      <li><strong>Amazon Web Services</strong>: hospedagem do site, do banco de dados, das cópias de segurança e dos registros de acesso, na região de São Paulo.</li>
+      <li><strong>Asaas</strong>: pagamentos com cartão (nome, e-mail, CPF e valor). O Asaas também guarda esses dados pelas regras do sistema financeiro.</li>
+      <li><strong>Melhor Envio, Correios e transportadoras</strong>: cálculo do frete (só o CEP) e entrega (nome, telefone e endereço).</li>
+      <li><strong>Serviço de e-mail</strong> (Google ou Resend): envio das mensagens da sua conta e dos seus pedidos.</li>
+      <li><strong>Google</strong>: só se você escolher entrar com sua conta Google. Recebemos apenas seu nome e e-mail.</li>
+    </ul>
+    <p>O serviço de e-mail e o login com Google podem tratar dados em servidores fora do Brasil, com as garantias exigidas pela LGPD para transferência internacional. Os demais dados ficam no Brasil. Também podemos informar dados a autoridades quando a lei ou uma ordem judicial exigir.</p>
+
+    <h2>Cookies</h2>
+    <p>Usamos apenas cookies necessários para o site funcionar: manter você conectado, guardar sua sacola e proteger os formulários. Não usamos cookies de propaganda nem de análise, e as fontes e scripts do site são servidos pela própria loja.</p>
+
+    <h2>Por quanto tempo guardamos</h2>
+    <ul>
+      <li>Dados da conta e endereços: enquanto a conta existir.</li>
+      <li>Pedidos: 5 anos depois da compra, pelas obrigações fiscais e de defesa do consumidor, mesmo se você excluir a conta.</li>
+      <li>Registros de acesso: 6 meses, como exige o Marco Civil da Internet.</li>
+      <li>Cópias de segurança do banco: 30 dias. Um dado apagado some delas nesse prazo.</li>
+    </ul>
+
+    <h2>Seus direitos</h2>
+    <p>Você pode confirmar se tratamos seus dados, acessá-los, corrigi-los, levá-los para outro serviço, pedir a exclusão (mantido o que a lei obriga a guardar), saber com quem os compartilhamos e reclamar para a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+    <p>A maior parte você faz sozinha em <a class="link" href="{% url 'contas:meus_dados' %}">Minha conta → Meus dados</a>: corrigir seus dados, baixar uma cópia de tudo e excluir a conta.</p>
+
+    <h2>Fale com a gente sobre seus dados</h2>
+    <p>Para qualquer pedido ou dúvida sobre seus dados, escreva para <a class="link" href="mailto:{{ loja.EMAIL_ATENDIMENTO }}">{{ loja.EMAIL_ATENDIMENTO }}</a>, que é o canal da Arcana para os titulares de dados. Respondemos em até 15 dias.</p>
+
+    <h2>Segurança</h2>
+    <p>O site usa conexão cifrada (HTTPS), as senhas são guardadas cifradas, o banco de dados não tem senha fixa e só aceita conexões autorizadas, e o acesso aos dados é restrito a quem cuida da loja, com verificação em duas etapas disponível. Se acontecer um incidente de segurança que possa trazer risco a você, avisamos você e a ANPD.</p>
+
+    <h2>Menores de idade</h2>
+    <p>A loja é feita para maiores de 18 anos. Menores devem comprar com a ajuda e o consentimento de quem é responsável por eles.</p>
+
+    <h2>Mudanças nesta política</h2>
+    <p>Se esta política mudar, a data no topo é atualizada, e mudanças importantes são avisadas por e-mail.</p>
+  </div>
+</div>
+{% endblock %}

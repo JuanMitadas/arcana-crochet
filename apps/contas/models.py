@@ -53,6 +53,13 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         help_text="Calculado a partir do papel.",
     )
     date_joined = models.DateTimeField("cadastrado em", default=timezone.now)
+    # Nullable: Aurora DSQL can only add columns without a default (docs/deploy.md).
+    cpf = models.CharField(  # noqa: DJ001
+        "CPF", max_length=11, null=True, blank=True, help_text="Só os números."
+    )
+    asaas_cliente_id = models.CharField(  # noqa: DJ001
+        "cliente no Asaas", max_length=40, null=True, blank=True, editable=False
+    )
     termos_versao = models.CharField("versão dos termos aceitos", max_length=20, blank=True)
     termos_aceitos_em = models.DateTimeField("termos aceitos em", null=True, blank=True)
     observacao_interna = models.TextField(

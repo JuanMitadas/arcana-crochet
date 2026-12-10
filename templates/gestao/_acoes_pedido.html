@@ -1,6 +1,8 @@
 {# Next step for an order. Needs: pedido, envio_form, voltar (path to return to). #}
 {% if perms.pedidos.change_pedido %}
-  {% if pedido.status == "aguardando_pagamento" %}
+  {% if pedido.status == "aguardando_pagamento" and pedido.metodo_pagamento == "cartao" %}
+    <p class="text-sm text-ardosia">Aguardando o pagamento no cartão. O Asaas confirma sozinho.</p>
+  {% elif pedido.status == "aguardando_pagamento" %}
     <form method="post" action="{% url 'gestao:acao_pedido' pedido.codigo 'confirmar-pix' %}">{% csrf_token %}
       <input type="hidden" name="voltar" value="{{ voltar }}">
       <button type="submit" class="btn btn-primario"><svg class="icone" aria-hidden="true"><use href="#i-pix"/></svg>Pix recebido: confirmar</button>

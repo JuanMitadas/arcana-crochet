@@ -65,8 +65,12 @@
         {% endif %}
       {% else %}
         <h3 class="text-xl">Conclua o pagamento no cartão</h3>
-        <p class="mt-2 text-sm">Você vai digitar os dados do cartão no ambiente seguro do Asaas, em {{ pedido.parcelas }}x sem juros.</p>
-        <button type="button" class="btn btn-primario mt-4" disabled>Pagar {{ pedido.total_centavos|brl }} (em breve)</button>
+        <p class="mt-1 text-sm">Pague até <strong>{{ pedido.pagar_ate|date:"d/m \à\s H:i" }}</strong>. Você digita os dados do cartão no ambiente seguro do Asaas, em {{ pedido.parcelas }}x sem juros. Se já pagou, a confirmação aparece aqui em instantes.</p>
+        {% if cartao_ativo %}
+          <a class="btn btn-primario mt-4" href="{% url 'pedidos:pagar_cartao' pedido.codigo %}"><svg class="icone" aria-hidden="true"><use href="#i-cadeado"/></svg>Pagar {{ pedido.total_centavos|brl }} no cartão</a>
+        {% else %}
+          <p class="mensagem mt-4">O pagamento com cartão não está disponível agora. Fale com a gente para concluir o pedido.</p>
+        {% endif %}
       {% endif %}
       {% if pode_simular %}
         <form method="post" action="{% url 'pedidos:simular_pagamento' pedido.codigo %}" class="mt-5 border-t border-creme-3 pt-4">

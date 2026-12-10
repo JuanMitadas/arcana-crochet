@@ -13,6 +13,7 @@ urlpatterns = [
     path("gestao/", include("apps.gestao.urls")),
     path("", include("apps.catalogo.urls")),
     path("", include("apps.pedidos.urls")),
+    path("", include("apps.contas.urls")),
     path("", include("apps.core.urls")),
 ]
 

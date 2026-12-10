@@ -167,7 +167,9 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/arcana-${Ambiente}-site
-      RetentionInDays: 14
+      # 6 months: the Marco Civil da Internet (art. 15) requires keeping access
+      # records (date, time and IP of each request) that long. See docs/privacy.md.
+      RetentionInDays: 180
 
   Site:
     Type: AWS::Serverless::Function
@@ -199,6 +201,9 @@ Resources:
           MIDIA_BUCKET: !Ref Midia
           CACHE_URL: dbcache://cache_django
           DSQL_ENDPOINT: !If [UsaBancoRestaurado, !Sub "${BancoRestaurado}.dsql.${AWS::Region}.on.aws", !GetAtt Banco.Endpoint]
+          # Links in emails. Without a custom domain it comes from the SITE_URL secret
+          # (infra/configurar-segredos.sh): the CloudFront address can't be referenced here.
+          SITE_URL: !If [TemDominio, !Sub "https://${Dominio}", !Ref AWS::NoValue]
       FunctionUrlConfig:
         AuthType: NONE
       Policies:

@@ -1,0 +1,19 @@
+{% load dinheiro %}{% autoescape off %}Recebemos seu pedido {{ pedido.codigo }}
+
+Oi{% if pedido.cliente.nome_completo %}, {{ pedido.cliente.nome_completo }}{% endif %}! Obrigada por escolher a Arcana.
+{% if pix %}
+Para confirmar, pague {{ pedido.total_centavos|brl }} com Pix até {{ pedido.pagar_ate|date:"d/m \à\s H:i" }}. Depois disso o pedido é cancelado e as peças voltam para a vitrine.
+
+Pix copia e cola:
+{{ pix.copia_e_cola }}
+{% elif pedido.metodo_pagamento == "cartao" %}
+Se ainda não concluiu o pagamento com cartão, faça isso até {{ pedido.pagar_ate|date:"d/m \à\s H:i" }}. Depois disso o pedido é cancelado:
+{{ site }}{% url 'pedidos:pagar_cartao' pedido.codigo %}
+{% else %}
+Assim que o pagamento for aprovado, avisamos por aqui.
+{% endif %}
+{% include "emails/_itens.txt" %}
+Entrega em: {{ pedido.endereco_resumo }}
+
+Acompanhe seu pedido: {{ link_pedido }}
+{% endautoescape %}

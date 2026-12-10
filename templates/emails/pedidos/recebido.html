@@ -1,0 +1,19 @@
+{% extends "emails/base.html" %}{% load dinheiro %}
+{% block conteudo %}
+<h1 style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;">Recebemos seu pedido {{ pedido.codigo }}</h1>
+<p style="margin:0 0 12px;">Oi{% if pedido.cliente.nome_completo %}, {{ pedido.cliente.nome_completo }}{% endif %}! Obrigada por escolher a Arcana.</p>
+{% if pix %}
+<p style="margin:0 0 8px;">Para confirmar, pague <strong>{{ pedido.total_centavos|brl }}</strong> com Pix até <strong>{{ pedido.pagar_ate|date:"d/m \à\s H:i" }}</strong>. Depois disso o pedido é cancelado e as peças voltam para a vitrine.</p>
+<p style="margin:0 0 6px;font-size:13px;color:#195261;">Pix copia e cola:</p>
+<p style="margin:0 0 16px;padding:12px;background:#f4f0d6;border-radius:12px;font-family:monospace;font-size:12px;word-break:break-all;">{{ pix.copia_e_cola }}</p>
+{% elif pedido.metodo_pagamento == "cartao" %}
+<p style="margin:0 0 16px;">Se ainda não concluiu o pagamento com cartão, faça isso até <strong>{{ pedido.pagar_ate|date:"d/m \à\s H:i" }}</strong>. Depois disso o pedido é cancelado.</p>
+<p style="margin:0 0 16px;"><a href="{{ site }}{% url 'pedidos:pagar_cartao' pedido.codigo %}" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Pagar com cartão</a></p>
+{% else %}
+<p style="margin:0 0 16px;">Assim que o pagamento for aprovado, avisamos por aqui.</p>
+{% endif %}
+{% include "emails/_itens.html" %}
+<p style="margin:0 0 4px;font-size:13px;color:#195261;">Entrega em</p>
+<p style="margin:0 0 20px;">{{ pedido.endereco_resumo }}</p>
+<p style="margin:0;"><a href="{{ link_pedido }}" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Acompanhar pedido</a></p>
+{% endblock %}

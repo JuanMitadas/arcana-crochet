@@ -29,7 +29,7 @@
   </div>
   <label class="flex items-start gap-3 text-sm font-medium">
     <input type="checkbox" name="aceite" value="1" required class="mt-0.5">
-    <span>Li e aceito a <a class="link" href="{% url 'core:trocas' %}" target="_blank">política de trocas e devoluções</a>. Peças sob encomenda começam a ser feitas depois da aprovação do pagamento.</span>
+    <span>Li e aceito os <a class="link" href="{% url 'core:termos' %}" target="_blank">termos de uso</a>, a <a class="link" href="{% url 'core:trocas' %}" target="_blank">política de trocas e devoluções</a> e a <a class="link" href="{% url 'core:privacidade' %}" target="_blank">política de privacidade</a>. Peças sob encomenda começam a ser feitas depois da aprovação do pagamento.</span>
   </label>
   <div class="flex flex-wrap items-center justify-between gap-4 border-t border-creme-3 pt-6">
     <p><span class="text-sm text-ardosia">Total</span><br><strong class="font-titulo text-3xl numeros-tabulares">{{ total|brl }}</strong></p>

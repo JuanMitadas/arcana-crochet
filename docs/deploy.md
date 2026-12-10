@@ -54,11 +54,18 @@ Still in CloudShell, in the project folder:
 bash infra/configurar-segredos.sh
 ```
 
-The script generates the `SECRET_KEY` and the secret CloudFront sends to the Lambda (`ORIGEM_SEGREDO`) by itself. Then it asks for:
+The script generates the `SECRET_KEY`, the secret CloudFront sends to the Lambda (`ORIGEM_SEGREDO`) and the Asaas webhook token (`ASAAS_WEBHOOK_TOKEN`) by itself. Then it asks for:
 
 - **EMAIL_URL:** the SMTP server for emails ([external-accounts.md](external-accounts.md#5-transactional-email)). **Without it nobody can sign up** on the published store, because sign-up requires confirming the email. You can skip it now and run the script again later.
 - **DEFAULT_FROM_EMAIL** and **ADMIN_URL** (the admin path; use something hard to guess, like `painel-x7k2/`).
 - **LOJA_PIX_CHAVE**, **LOJA_PIX_RECEBEDOR** and **LOJA_PIX_CIDADE:** the Pix key that receives the payments, and the account holder's name and city as the bank shows them. They stay in SSM, out of the public repository. Without them, the order page asks the customer to get in touch instead of showing the QR code. See [Receiving Pix payments](#receiving-pix-payments).
+- **SITE_URL:** the store's address (the CloudFront one until the custom domain is set up), used for links in order emails sent without a page open, such as the automatic cancellation. With a custom domain the stack sets it by itself.
+- **LOJA_EMAIL_PEDIDOS:** the email that gets an alert for each new order and each approved payment. Without it, alerts go to `LOJA_EMAIL_ATENDIMENTO`.
+- **LOJA_CEP_ORIGEM:** the CEP the pieces ship from, used by the Melhor Envio quotes.
+- **ASAAS_BASE_URL** and **ASAAS_API_KEY:** turn card payment on ([external-accounts.md](external-accounts.md#2-asaas-card-payments)). Without the key, the store only offers Pix.
+- **MELHOR_ENVIO_BASE_URL**, **MELHOR_ENVIO_TOKEN** and **MELHOR_ENVIO_USER_AGENT:** turn real shipping quotes on ([external-accounts.md](external-accounts.md#3-melhor-envio-shipping-quotes)). Without the token, shipping comes from the store's estimate table.
+
+At the end the script prints the Asaas webhook token, to paste in the Asaas dashboard.
 
 There is no database password to store: the Lambda connects to Aurora DSQL with an IAM token signed by its own role.
 
@@ -170,7 +177,7 @@ After upgrading Django or django-allauth, run `python -m pytest tests/test_dsql.
 ## 9. Monitoring and updates
 
 - **Publishing:** merge into `main`. To roll back, revert the commit (`git revert`) and merge again.
-- **Logs:** CloudWatch → Log groups → `/aws/lambda/arcana-prod-site` (kept for 14 days).
+- **Logs:** CloudWatch → Log groups → `/aws/lambda/arcana-prod-site` (kept for 6 months, the access records the Marco Civil requires; see [privacy.md](privacy.md)).
 - **Uptime:** add `https://yourdomain/healthz/?banco=1` to UptimeRobot with a **5 minute** interval. Aurora DSQL doesn't sleep, so frequent checks cost almost nothing.
 - **Costs:** Billing → *Bills* shows the current month per service, and the US$ 1 alert warns you if anything gets out of hand.
 

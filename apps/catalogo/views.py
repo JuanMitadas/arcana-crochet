@@ -303,7 +303,11 @@ def produto_detalhe(request, slug):
     frete_opcoes = []
     if modulo_frete.cep_valido(cep):
         frete_opcoes = modulo_frete.cotar(
-            cep, produto.peso_g, produto.preco_atual_centavos, produto.prazo_producao_dias or 0
+            cep,
+            produto.peso_g,
+            produto.preco_atual_centavos,
+            produto.prazo_producao_dias or 0,
+            pacotes=[modulo_frete.pacote_do_produto(produto)],
         )
 
     contexto = {
@@ -344,6 +348,7 @@ def produto_frete(request, slug):
             produto.peso_g * quantidade,
             produto.preco_atual_centavos * quantidade,
             produto.prazo_producao_dias or 0,
+            pacotes=[modulo_frete.pacote_do_produto(produto, quantidade)],
         )
         contexto["regiao"] = modulo_frete.regiao(cep)
         sacola = request.session.get("sacola") or {}

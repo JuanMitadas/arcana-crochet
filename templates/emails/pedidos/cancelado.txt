@@ -1,0 +1,7 @@
+{% autoescape off %}Pedido cancelado
+
+O pedido {{ pedido.codigo }} foi cancelado{% if motivo %}: {{ motivo|lower }}{% endif %}.
+{% if estava_pago %}Como o pagamento já tinha sido aprovado, vamos devolver o valor. Se tiver qualquer dúvida, é só responder este e-mail.{% else %}Nenhum valor foi cobrado. Se ainda quiser as peças, é só fazer um novo pedido.{% endif %}
+
+Loja: {{ site }}/
+{% endautoescape %}

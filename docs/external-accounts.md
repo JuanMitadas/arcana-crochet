@@ -14,32 +14,48 @@ Crochet qualifies for MEI: the occupation is **crocheteiro(a) independente**, CN
    - How do I issue an NF-e when needed (SEFAZ's free issuer or an ERP)?
    - Can the site, under the MEI's name, have a domain and business accounts at Asaas and Melhor Envio without issues?
 
-## 2. Asaas — sandbox (payments)
+## 2. Asaas (card payments)
 
-1. Create an account at **https://sandbox.asaas.com** (it's separate from the real account; test data is fine).
-2. In the menu, open **Integrações** and generate the **API key**. It's shown **only once**: copy it right away.
-3. In `.env`, fill in:
-   ```
-   ASAAS_BASE_URL=https://sandbox.asaas.com/api/v3
-   ASAAS_API_KEY=<the copied key>
-   ```
-4. The key goes in the `access_token` header of each request, along with `User-Agent` (the project's integration will do this).
-5. Webhook: only in the checkout phase. It needs a public URL: the site already published on AWS (the CloudFront address or the custom domain).
+The customer types the card on Asaas's own payment page: the store never sees the card number. Without the API key, checkout only offers Pix (which needs no Asaas: it goes straight to the store's account).
 
-Docs: https://docs.asaas.com (Sandbox, Cobranças, Pix, Webhooks).
+1. Create an account at **https://sandbox.asaas.com** to test (it's separate from the real account; test data is fine). In the sandbox, Asaas lists test card numbers in its docs.
+2. In the menu, open **Integrações → Chaves de API** and generate a key. It's shown **only once**: copy it right away.
+3. Store it with `bash infra/configurar-segredos.sh` in CloudShell:
+   - `ASAAS_BASE_URL`: `https://api-sandbox.asaas.com/v3` (later, for real sales: `https://api.asaas.com/v3`)
+   - `ASAAS_API_KEY`: the key you copied
 
-## 3. Melhor Envio — sandbox (shipping)
+   The script prints the **webhook token** at the end: copy it.
+4. **Integrações → Webhooks → Adicionar** (in the sandbox account):
+   - URL: `https://d2ab108d7u9pzi.cloudfront.net/pagamentos/asaas/` (later the custom domain)
+   - Token de autenticação: the token the script printed
+   - Events: *Cobrança confirmada* (`PAYMENT_CONFIRMED`), *Cobrança recebida* (`PAYMENT_RECEIVED`), plus the refund and chargeback ones so they show up in the logs
+   - Queue: on (sequential), API version v3
+5. Run the deploy again (Actions → Deploy to AWS → Run workflow). The card option appears in checkout.
+6. Test: buy something with card, pay with a test card on Asaas's page, and check that the order changes to *Pagamento aprovado* within seconds. If it doesn't, Asaas shows each call and its answer under **Integrações → Logs de Webhooks**.
 
-1. Create an account at **https://sandbox.melhorenvio.com.br**. The sandbox starts with R$ 10,000 of fake balance for test labels.
+What the store does with Asaas: it creates the customer (name, email and CPF, asked at checkout) with Asaas's own notifications off, creates the charge (or the installment plan) when the customer clicks to pay, and when an order is cancelled it deletes the open charge, or refunds the card if it was already paid. A refund that fails is logged, and can be done by hand in the Asaas dashboard.
+
+Optional: after registering the store's domain in **Minha conta → Informações**, set `ASAAS_VOLTAR_PARA_LOJA=true` so Asaas sends the customer back to the order page after paying. Asaas only accepts a return address on that domain.
+
+Docs: https://docs.asaas.com (Cobranças via cartão de crédito, Webhooks, Eventos para cobranças).
+
+## 3. Melhor Envio (shipping quotes)
+
+With the token set, the bag, the product page and checkout show real Correios prices and lead times. Without it, or when Melhor Envio doesn't answer within 5 seconds, they use the estimate table in `apps/pedidos/frete.py`, so a sale is never blocked.
+
+1. Create an account at **https://sandbox.melhorenvio.com.br** (it starts with fake balance for test labels).
 2. Register the store's origin address (where the pieces ship from).
-3. Generate an access token in the dashboard (**Integrações** → access tokens/permissions). For a single store, the account's personal token is enough; the OAuth app flow (Integrações → Área Dev → Cadastrar aplicativo) is only needed if other accounts were to use the system.
-4. In `.env`, fill in:
-   ```
-   MELHOR_ENVIO_BASE_URL=https://sandbox.melhorenvio.com.br
-   MELHOR_ENVIO_TOKEN=<the token>
-   MELHOR_ENVIO_USER_AGENT=Arcana Crochet (your-email@example.com)
-   ```
-5. Every request needs the `User-Agent` header in the `App name (email)` format.
+3. Generate a token: **Integrações → Permissões de acesso → Gerar novo token**, with at least the *shipping-calculate* permission (add the cart and label ones to buy labels later). For a single store, the account's own token is enough.
+4. Store it with `bash infra/configurar-segredos.sh`:
+   - `MELHOR_ENVIO_BASE_URL`: `https://sandbox.melhorenvio.com.br` (later `https://melhorenvio.com.br`)
+   - `MELHOR_ENVIO_TOKEN`: the token
+   - `MELHOR_ENVIO_USER_AGENT`: `Arcana Crochet (the store's email)`, required by Melhor Envio
+   - `LOJA_CEP_ORIGEM`: the CEP the pieces ship from
+5. Run the deploy again.
+
+Each piece is quoted with the package size and weight registered in `/gestao/` (fields *peso da embalagem*, *altura*, *largura*, *comprimento*), so keep them right. The services quoted are PAC, SEDEX and Mini Envios (`MELHOR_ENVIO_SERVICOS=1,2,17`); one working day to pack and post is added to the lead time (`MELHOR_ENVIO_DIAS_PARA_POSTAR`). Free shipping (above `LOJA_FRETE_GRATIS_A_PARTIR_CENTAVOS`, or with a free-shipping coupon) applies to the cheapest option.
+
+Labels are bought in the Melhor Envio dashboard for now: the order page in `/gestao/` shows the service the customer picked.
 
 Docs: https://docs.melhorenvio.com.br
 
@@ -74,4 +90,4 @@ Someone who already has an account with the same email signs in to that account 
 
 ## 7. Production accounts (close to launch)
 
-With the CNPJ in hand: a **business** account at Asaas (`https://api.asaas.com/v3`) and at Melhor Envio (`https://melhorenvio.com.br`), with balance for labels. Change the URLs and keys in the SSM parameters (`/arcana/prod/`). Never use a production key in your computer's `.env`.
+With the CNPJ in hand: a **business** account at Asaas and at Melhor Envio, with balance for labels. Run `bash infra/configurar-segredos.sh` again with the production URLs (`https://api.asaas.com/v3`, `https://melhorenvio.com.br`) and keys, register the webhook again in the production Asaas account (same URL and token), and run the deploy. Never use a production key in your computer's `.env`.

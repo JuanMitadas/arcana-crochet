@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block conteudo %}
+<h1 style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;">Pedido cancelado</h1>
+<p style="margin:0 0 12px;">O pedido <strong>{{ pedido.codigo }}</strong> foi cancelado{% if motivo %}: {{ motivo|lower }}{% endif %}.</p>
+{% if estava_pago %}<p style="margin:0 0 12px;">Como o pagamento já tinha sido aprovado, vamos devolver o valor. Se tiver qualquer dúvida, é só responder este e-mail.</p>{% else %}<p style="margin:0 0 12px;">Nenhum valor foi cobrado. Se ainda quiser as peças, é só fazer um novo pedido.</p>{% endif %}
+<p style="margin:0;"><a href="{{ site }}/" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Voltar para a loja</a></p>
+{% endblock %}

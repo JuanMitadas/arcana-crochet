@@ -166,6 +166,8 @@
             <li><a href="{% url 'pedidos:lista' %}">Acompanhar pedido</a></li>
             <li><a href="{% url 'core:trocas' %}">Trocas e devoluções</a></li>
             <li><a href="{% url 'core:sobre' %}">Quem faz a Arcana</a></li>
+            <li><a href="{% url 'core:termos' %}">Termos de uso</a></li>
+            <li><a href="{% url 'core:privacidade' %}">Política de privacidade</a></li>
             <li><a href="{% url 'account_login' %}">Minha conta</a></li>
           </ul>
         </div>
@@ -181,8 +183,8 @@
       </div>
 
       <div class="mt-12 flex flex-col gap-2 border-t border-creme/20 pt-6 text-sm md:flex-row md:items-baseline md:justify-between md:gap-8">
-        <p>Pague com Pix ou cartão de crédito. Não gostou? Você tem <a class="underline underline-offset-4" href="{% url 'core:trocas' %}">7 dias para trocar</a>.</p>
-        <p class="text-xs opacity-70">© {% now "Y" %} Arcana Crochet. Seus dados são tratados conforme a LGPD.</p>
+        <p>Pague com Pix{% if cartao_ativo %} ou cartão de crédito{% endif %}. Não gostou? Você tem <a class="underline underline-offset-4" href="{% url 'core:trocas' %}">7 dias para trocar</a>.</p>
+        <p class="text-xs opacity-70">© {% now "Y" %} Arcana Crochet{% if loja.CNPJ %} · CNPJ {{ loja.CNPJ }}{% endif %}. Seus dados são tratados conforme a <a class="underline underline-offset-4" href="{% url 'core:privacidade' %}">LGPD</a>.</p>
       </div>
     </div>
   </footer>

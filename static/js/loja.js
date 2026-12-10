@@ -411,6 +411,82 @@
     }
   }
 
+  /* --- Panel: photo upload, shrunk and one at a time ------------------- */
+  // Lambda rejects requests over 6 MB, and a phone photo alone can be 5 MB. Each photo
+  // is shrunk to 2000 px on its longer side (a few hundred KB) and sent on its own.
+  // Without JavaScript the form still posts normally.
+  const FOTO_LADO_MAX = 2000;
+
+  async function reduzirFoto(arquivo) {
+    if (!arquivo.type.startsWith("image/") || arquivo.type === "image/gif") return arquivo;
+    let imagem;
+    try {
+      imagem = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+    } catch {
+      return arquivo; // a format this browser can't decode: send it as it is
+    }
+    const escala = Math.min(1, FOTO_LADO_MAX / Math.max(imagem.width, imagem.height));
+    const tela = document.createElement("canvas");
+    tela.width = Math.round(imagem.width * escala);
+    tela.height = Math.round(imagem.height * escala);
+    tela.getContext("2d").drawImage(imagem, 0, 0, tela.width, tela.height);
+    imagem.close();
+    const blob = await new Promise((ok) => tela.toBlob(ok, "image/jpeg", 0.85));
+    if (!blob || blob.size >= arquivo.size) return arquivo;
+    const nome = arquivo.name.replace(/\.[^.]+$/, "") + ".jpg";
+    return new File([blob], nome, { type: "image/jpeg" });
+  }
+
+  function iniciarEnvioFotos() {
+    document.querySelectorAll("form[data-enviar-fotos]").forEach((form) => {
+      const campo = form.querySelector('input[type="file"]');
+      const progresso = form.querySelector("[data-fotos-progresso]");
+      const botao = form.querySelector('button[type="submit"]');
+      if (!campo || !window.fetch || !window.createImageBitmap) return;
+
+      form.addEventListener("submit", async (evento) => {
+        const arquivos = [...campo.files];
+        if (!arquivos.length) return; // let the browser show "required"
+        evento.preventDefault();
+        botao.disabled = true;
+        progresso.classList.remove("text-alerta");
+        let enviadas = 0;
+        try {
+          for (const [i, original] of arquivos.entries()) {
+            progresso.textContent = `Enviando foto ${i + 1} de ${arquivos.length}…`;
+            const dados = new FormData(form);
+            dados.delete(campo.name);
+            dados.append(campo.name, await reduzirFoto(original));
+            const cabecalhos = { "X-Fotos-Lote": String(arquivos.length) };
+            if (i === arquivos.length - 1) cabecalhos["X-Fotos-Ultima"] = "1";
+            const resposta = await fetch(form.action, {
+              method: "POST",
+              body: dados,
+              headers: cabecalhos,
+              credentials: "same-origin",
+            });
+            const corpo = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) {
+              throw new Error(
+                corpo.erro ||
+                  (resposta.status === 413
+                    ? "A foto ficou grande demais para enviar."
+                    : "Não foi possível enviar a foto."),
+              );
+            }
+            enviadas += 1;
+          }
+          window.location.reload();
+        } catch (erro) {
+          const feitas = enviadas ? ` ${enviadas} de ${arquivos.length} já foram enviadas.` : "";
+          progresso.textContent = `${erro.message}${feitas}`;
+          progresso.classList.add("text-alerta");
+          botao.disabled = false;
+        }
+      });
+    });
+  }
+
   function iniciar(raiz = document) {
     iniciarCarrosseis(raiz);
     iniciarCep(raiz);
@@ -425,6 +501,7 @@
     iniciarMenus();
     iniciarEntrega();
     iniciarTopoCompacto();
+    iniciarEnvioFotos();
   });
 
   // Content swapped in by HTMX (filters, bag) gets the behaviors too

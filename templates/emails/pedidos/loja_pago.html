@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}{% load dinheiro %}
+{% block conteudo %}
+<h1 style="margin:0 0 8px;font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;">Pagamento aprovado: {{ pedido.codigo }}</h1>
+<p style="margin:0 0 12px;">O pagamento de {{ pedido.total_centavos|brl }} ({{ pedido.get_metodo_pagamento_display }}{% if pedido.parcelas > 1 %}, {{ pedido.parcelas }}x{% endif %}) foi aprovado. O pedido já pode ser separado.</p>
+{% include "emails/_itens.html" %}
+<p style="margin:0;"><a href="{{ site }}{% url 'gestao:pedido' pedido.codigo %}" style="display:inline-block;background:#17597c;color:#fbf9e4;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;">Abrir no painel</a></p>
+{% endblock %}

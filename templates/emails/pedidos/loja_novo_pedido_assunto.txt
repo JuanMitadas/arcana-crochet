@@ -1,0 +1,1 @@
+{% autoescape off %}Novo pedido {{ pedido.codigo }} ({{ pedido.get_metodo_pagamento_display }}){% endautoescape %}

@@ -13,4 +13,10 @@ urlpatterns = [
         TemplateView.as_view(template_name="core/trocas.html"),
         name="trocas",
     ),
+    path(
+        "privacidade/",
+        TemplateView.as_view(template_name="core/privacidade.html"),
+        name="privacidade",
+    ),
+    path("termos/", TemplateView.as_view(template_name="core/termos.html"), name="termos"),
 ]

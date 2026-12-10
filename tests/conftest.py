@@ -104,3 +104,13 @@ def carrinho():
 def pronta(variacao, com_estoque):
     """Ready-to-ship variation with 2 pieces in stock."""
     return com_estoque(variacao, 2)
+
+
+@pytest.fixture
+def cartao_ativo(settings):
+    """Card payment on, as when ASAAS_API_KEY is set (no request reaches Asaas)."""
+    settings.ASAAS = {
+        **settings.ASAAS,
+        "API_KEY": "chave-de-teste",
+        "WEBHOOK_TOKEN": "token-do-webhook-de-teste-0123456789",
+    }
