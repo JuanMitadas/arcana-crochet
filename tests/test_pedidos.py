@@ -274,10 +274,10 @@ def test_popular_demo_cria_loja_navegavel(client, settings, tmp_path):
     settings.DEBUG = True
     settings.MEDIA_ROOT = tmp_path
     call_command("popular_demo")
-    assert Produto.objects.count() == 14
+    assert Produto.objects.count() == 7
     assert Pedido.objects.filter(status=Pedido.Status.ENVIADO).exists()
     assert Avaliacao.objects.filter(status="publicada").exists()
-    for url in ["/", "/loja/", "/c/amigurumis/", "/p/urso-ursolino/", "/busca/?q=urso"]:
+    for url in ["/", "/loja/", "/c/bolsas/", "/p/bolsa-portal/", "/busca/?q=bolsa"]:
         assert client.get(url).status_code == 200, url
 
 
@@ -297,7 +297,7 @@ def test_popular_demo_so_algumas_pecas(client, settings, tmp_path):
     assert len({p.categoria.pai_id or p.categoria_id for p in produtos}) == 3
     # The clothing categories come from a migration; the demo only adds what it needs.
     assert set(Categoria.objects.values_list("slug", flat=True)) == {
-        "amigurumis", "bolsas", "casa", "blusas", "camisas", "shorts", "chapeus", "calcas",
+        "bolsas", "casa", "acessorios", "blusas", "camisas", "shorts", "chapeus", "calcas",
     }  # fmt: skip
     assert not Pedido.objects.exists() and not Usuario.objects.exists()
     assert client.get("/loja/").status_code == 200
