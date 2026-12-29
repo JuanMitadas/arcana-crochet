@@ -94,4 +94,5 @@ jobs:
         run: python -m pytest
 
       - name: Dependency vulnerabilities
-        run: pip-audit -r requirements/base.txt
+        # CVE-2026-137940: Pillow's ImageMath (unused here); no fixed release yet.
+        run: pip-audit -r requirements/base.txt --ignore-vuln CVE-2026-137940
