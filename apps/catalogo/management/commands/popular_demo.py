@@ -49,8 +49,6 @@ CORES = {
 }
 
 CATEGORIAS = [
-    ("amigurumis", "Amigurumis", "Bichinhos e criaturas para abraçar.", None),
-    ("seres-magicos", "Seres mágicos", "Criaturas do mar e do céu.", "amigurumis"),
     ("bolsas", "Bolsas", "Para levar o dia a dia com charme.", None),
     ("casa", "Casa", "Cestos e detalhes que aquecem.", None),
     ("acessorios", "Acessórios", "Gorros, cachecóis e mimos.", None),
@@ -61,16 +59,6 @@ CATEGORIAS = [
 # slug, name, category, shape, price, sale price, availability, lead time, colors,
 # sizes, material, featured, stock per variation
 PRODUTOS = [
-    ("urso-ursolino", "Urso Ursolino", "amigurumis", "urso", 12990, None, "pronta_entrega", None,
-     ["Azul Arcana", "Mostarda", "Terracota"], [], "Algodão egípcio", True, 3),
-    ("coelha-lua", "Coelha Lua", "amigurumis", "coelho", 11990, 9990, "pronta_entrega", None,
-     ["Mostarda", "Creme", "Rosa antigo"], [], "Algodão egípcio", True, 2),
-    ("polvo-maresia", "Polvo Maresia", "seres-magicos", "polvo", 8990, None, "pronta_entrega",
-     None, ["Terracota", "Lilás", "Verde-mar"], [], "Fio de algodão", False, 4),
-    ("baleia-celeste", "Baleia Celeste", "seres-magicos", "baleia", 14990, 12990,
-     "pronta_entrega", None, ["Verde-mar", "Azul Arcana"], [], "Algodão egípcio", True, 1),
-    ("estrela-guia", "Estrela-guia (chaveiro)", "seres-magicos", "estrela", 3990, None,
-     "pronta_entrega", None, ["Lilás", "Mostarda", "Verde-mar"], [], "Fio de algodão", False, 8),
     ("bolsa-portal", "Bolsa Portal", "bolsas", "bolsa", 18990, None, "sob_encomenda", 12,
      ["Rosa antigo", "Creme", "Azul Arcana"], [], "Fio náutico", True, 0),
     ("bolsa-mare", "Bolsa Maré", "bolsas", "bolsa", 15990, 13590, "pronta_entrega", None,
@@ -85,18 +73,9 @@ PRODUTOS = [
      ["Petróleo", "Azul Arcana", "Terracota"], ["Infantil", "Adulto"], "Lã merino", True, 0),
     ("cachecol-aurora", "Cachecol Aurora", "acessorios", "cachecol", 11990, 9990,
      "pronta_entrega", None, ["Terracota", "Lilás"], [], "Lã merino", False, 2),
-    ("urso-noturno", "Urso Noturno", "amigurumis", "urso", 13990, None, "pronta_entrega", None,
-     ["Petróleo", "Cinza névoa"], [], "Algodão egípcio", False, 1),
-    ("coelho-orvalho", "Coelho Orvalho", "amigurumis", "coelho", 10990, None, "sob_encomenda", 10,
-     ["Creme", "Lilás", "Verde-mar"], [], "Algodão egípcio", False, 0),
 ]  # fmt: skip
 
 DESCRICOES = {
-    "urso": "Um companheiro fofinho, tecido ponto a ponto com fio macio e enchimento antialérgico. Olhinhos bordados (sem peças pequenas), seguro para bebês.",
-    "coelho": "Orelhas compridas, bochechas rosadas e um abraço que cabe na palma da mão. Perfeita para presentear ou decorar o quarto.",
-    "polvo": "Os tentáculos em espiral acalmam e são ótimos para mãozinhas curiosas. Uma criatura do fundo do mar que veio morar na estante.",
-    "baleia": "Grande, macia e serena. A Baleia Celeste nada entre almofadas e sonhos, com barriguinha em tom claro.",
-    "estrela": "Um pequeno amuleto para chaves, mochilas ou bolsas. Cada estrela é única e tem um sorriso bordado.",
     "bolsa": "Estruturada e leve, com alça firme e fecho de botão. Cabe o celular, a carteira e um livro de bolso.",
     "cesto": "Para organizar fios, plantas, brinquedos ou o que precisar de um lugar bonito. Base firme que fica em pé sozinha.",
     "porta_copos": "Kit com quatro porta-copos em ponto concha. Protegem a mesa e deixam o café da tarde mais charmoso.",
@@ -198,7 +177,6 @@ class Command(BaseCommand):
         necessarias = usadas | {pais[slug] for slug in usadas if pais[slug]}
         categorias = {}
         imagens = {
-            "amigurumis": ("urso", "#17597c"),
             "bolsas": ("bolsa", "#d8a1a4"),
             "casa": ("cesto", "#efe7cf"),
             "acessorios": ("gorro", "#015d5c"),
@@ -247,8 +225,7 @@ class Command(BaseCommand):
                 publicado_em=agora - timedelta(days=i * 3),
             )
             medidas = {
-                "urso": "28 cm de altura", "coelho": "32 cm com as orelhas", "polvo": "22 cm",
-                "baleia": "35 cm de comprimento", "estrela": "9 cm", "bolsa": "24 × 20 × 8 cm",
+                "bolsa": "24 × 20 × 8 cm",
                 "cesto": "P 15 cm, M 20 cm, G 26 cm de diâmetro", "porta_copos": "11 cm de diâmetro",
                 "gorro": "Infantil 46–50 cm, adulto 54–58 cm", "cachecol": "1,60 m × 18 cm",
             }  # fmt: skip
@@ -256,9 +233,7 @@ class Command(BaseCommand):
                 [
                     ("Medidas", medidas[forma]),
                     ("Ponto", random.choice(["Ponto baixo", "Ponto concha", "Ponto pipoca"])),
-                    ("Enchimento", "Fibra siliconada antialérgica")
-                    if forma in ("urso", "coelho", "polvo", "baleia", "estrela")
-                    else ("Forro", "Tecido de algodão")
+                    ("Forro", "Tecido de algodão")
                     if forma == "bolsa"
                     else ("Acabamento", "Arremate escondido, sem nós aparentes"),
                 ]
@@ -374,10 +349,10 @@ class Command(BaseCommand):
         # The test customer's orders at different stages
         por_slug = {p.slug: p for p in produtos}
         etapas = [
-            (["urso-ursolino"], Pedido.Status.ENVIADO, "cartao"),
+            (["gorro-bruma"], Pedido.Status.ENVIADO, "cartao"),
             (["cesto-orvalho", "porta-copos-runa"], Pedido.Status.ENTREGUE, "pix"),
             (["bolsa-portal"], Pedido.Status.EM_SEPARACAO, "pix"),
-            (["estrela-guia"], Pedido.Status.AGUARDANDO_PAGAMENTO, "pix"),
+            (["cachecol-aurora"], Pedido.Status.AGUARDANDO_PAGAMENTO, "pix"),
         ]
         for dias, (slugs, status, metodo) in enumerate(etapas):
             pedido = self._comprar(cliente, endereco, [por_slug[s] for s in slugs], metodo)

@@ -180,3 +180,29 @@ def test_migracao_das_categorias_de_roupa():
     assert urso.categoria == amigurumis
     assert not Categoria.objects.filter(slug="bichinhos").exists()
     assert Categoria.objects.filter(slug="blusas").count() == 1  # running again adds nothing
+
+
+@pytest.mark.django_db
+def test_migracao_tira_os_amigurumis(client):
+    """catalogo 0003: Amigurumis leaves the site; pieces are archived, not deleted."""
+    from importlib import import_module
+
+    from django.apps import apps as registro
+
+    ajustar = import_module("apps.catalogo.migrations.0003_sem_amigurumis").ajustar
+    amigurumis = Categoria.objects.create(nome="Amigurumis", slug="amigurumis")
+    vazia = Categoria.objects.create(nome="Seres mágicos", slug="seres-magicos", pai=amigurumis)
+    urso = Produto.objects.create(
+        categoria=amigurumis, nome="Urso", slug="urso", preco_centavos=100, destaque=True,
+        peso_g=1, altura_cm=1, largura_cm=1, comprimento_cm=1, status=Produto.Status.ATIVO,
+    )  # fmt: skip
+    ajustar(registro, None)
+    urso.refresh_from_db()
+    amigurumis.refresh_from_db()
+    assert urso.status == Produto.Status.ARQUIVADO and not urso.destaque
+    assert not amigurumis.ativa
+    assert not Categoria.objects.filter(pk=vazia.pk).exists()
+    assert client.get("/c/amigurumis/").status_code == 404
+    assert "Amigurumis" not in client.get("/").content.decode()
+    ajustar(registro, None)  # running again changes nothing
+    assert Categoria.objects.filter(pk=amigurumis.pk, ativa=False).exists()
